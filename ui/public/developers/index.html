@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark light" />
+<meta name="theme-color" content="#090d12" />
+<title>Franchise API · Developers</title>
+<meta name="description" content="Trade Franchise from your own code: API keys, signed requests, REST and a live socket." />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script>
+  // the app's theme choice carries over
+  try { const t = localStorage.getItem("gridiron.theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}
+</script>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #090d12; --surface-1: #0f151c; --surface-2: #151d27; --surface-3: #1c2632;
+  --border: #212c39; --border-strong: #2f3d4d;
+  --text-1: #edf1f5; --text-2: #a9b5c1; --text-3: #75838f;
+  --accent: #c8f169; --accent-ink: #0b1006; --accent-soft: rgba(200, 241, 105, 0.12);
+  --up: #34d27b; --down: #ff5d5d; --warn: #fab219; --warn-soft: rgba(250, 178, 25, 0.14);
+  --code-bg: #0c1218;
+  --radius: 8px; --radius-sm: 6px;
+  --font-ui: "Host Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f3f4f1; --surface-1: #fcfcfb; --surface-2: #f3f4f0; --surface-3: #e9ebe6;
+  --border: #e0e2dc; --border-strong: #cdd1c9;
+  --text-1: #0d1117; --text-2: #49525d; --text-3: #6b737c;
+  --accent: #3d6b00; --accent-ink: #ffffff; --accent-soft: rgba(61, 107, 0, 0.1);
+  --up: #12804a; --down: #c92a2a; --warn: #9a6400; --warn-soft: rgba(154, 100, 0, 0.1);
+  --code-bg: #f0f2ed;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 80px; }
+body { margin: 0; background: var(--bg); color: var(--text-1); font: 400 16px/1.6 var(--font-ui); -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+code, pre, kbd { font-family: var(--font-mono); font-size: 14px; }
+p code, li code, td code, dd code { background: var(--surface-2); border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; font-size: 13.5px; white-space: nowrap; }
+
+.top { position: sticky; top: 0; z-index: 10; background: color-mix(in oklab, var(--bg) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
+.top__in { max-width: 1240px; margin: 0 auto; padding: 0 24px; height: 60px; display: flex; align-items: center; gap: 16px; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--text-1); text-decoration: none; font-weight: 600; font-size: 18px; }
+.brand svg { width: 26px; height: 26px; }
+.brand small { font-weight: 500; color: var(--text-2); font-size: 15px; padding-left: 10px; border-left: 1px solid var(--border-strong); }
+.top__right { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text-1); font: 500 15px var(--font-ui); text-decoration: none; cursor: pointer; transition: background 120ms, border-color 120ms; }
+.btn:hover { border-color: color-mix(in oklab, var(--text-2) 40%, var(--border-strong)); background: var(--surface-3); }
+.btn:active { transform: translateY(1px); }
+.btn--primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn--primary:hover { background: color-mix(in oklab, var(--accent) 88%, white); border-color: var(--accent); }
+.btn--sm { height: 34px; padding: 0 12px; font-size: 14px; }
+.btn--danger { color: var(--down); }
+.btn:disabled { opacity: 0.55; cursor: default; }
+
+.layout { max-width: 1240px; margin: 0 auto; padding: 0 24px; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 56px; }
+.side { position: sticky; top: 84px; align-self: start; padding: 32px 0; max-height: calc(100vh - 84px); overflow: auto; }
+.side a { display: block; padding: 6px 10px; border-radius: var(--radius-sm); color: var(--text-2); text-decoration: none; font-size: 15px; }
+.side a:hover { color: var(--text-1); background: var(--surface-2); }
+.side a[aria-current="true"] { color: var(--text-1); background: var(--surface-2); box-shadow: inset 2px 0 0 var(--accent); }
+.side h4 { margin: 20px 10px 6px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); font-weight: 600; }
+.side h4:first-child { margin-top: 0; }
+main { padding: 40px 0 120px; max-width: 860px; min-width: 0; }
+
+.hero h1 { font-size: 44px; line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 14px; font-weight: 600; }
+.lede { font-size: 19px; color: var(--text-2); margin: 0 0 24px; max-width: 680px; }
+.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin: 28px 0 8px; }
+.facts div { background: var(--surface-1); padding: 16px 18px; }
+.facts b { display: block; font-size: 22px; font-weight: 600; }
+.facts span { color: var(--text-2); font-size: 14px; }
+
+section { padding-top: 48px; }
+h2 { font-size: 28px; line-height: 1.2; margin: 0 0 12px; letter-spacing: -0.01em; font-weight: 600; }
+h3 { font-size: 19px; margin: 32px 0 10px; font-weight: 600; }
+p { margin: 0 0 14px; }
+.muted { color: var(--text-2); }
+ul, ol { padding-left: 22px; margin: 0 0 14px; }
+li { margin: 4px 0; }
+
+.steps { counter-reset: s; list-style: none; padding: 0; display: grid; gap: 14px; }
+.steps > li { counter-increment: s; position: relative; padding: 18px 20px 18px 64px; background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); margin: 0; }
+.steps > li::before { content: counter(s); position: absolute; left: 20px; top: 18px; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-weight: 600; display: grid; place-items: center; font-size: 15px; }
+.steps b { display: block; margin-bottom: 2px; }
+
+.code { position: relative; margin: 14px 0 20px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--code-bg); overflow: hidden; }
+.code__bar { display: flex; align-items: center; gap: 4px; padding: 6px 8px 0; border-bottom: 1px solid var(--border); }
+.code__bar button.tab { background: none; border: 0; border-bottom: 2px solid transparent; color: var(--text-2); font: 500 14px var(--font-ui); padding: 6px 10px 8px; cursor: pointer; }
+.code__bar button.tab[aria-selected="true"] { color: var(--text-1); border-bottom-color: var(--accent); }
+.code__bar .copy { margin-left: auto; margin-bottom: 6px; }
+.code pre { margin: 0; padding: 16px 18px; overflow-x: auto; line-height: 1.55; color: var(--text-1); }
+.code pre[hidden] { display: none; }
+.code .c { color: var(--text-3); }
+.code .s { color: color-mix(in oklab, var(--up) 85%, var(--text-1)); }
+.code .k { color: color-mix(in oklab, var(--accent) 85%, var(--text-1)); }
+
+table { width: 100%; border-collapse: collapse; margin: 12px 0 22px; font-size: 15px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { font-size: 13px; color: var(--text-2); font-weight: 600; background: var(--surface-1); }
+.tbl-wrap { border: 1px solid var(--border); border-radius: var(--radius); overflow-x: auto; margin: 12px 0 22px; }
+.tbl-wrap table { margin: 0; }
+.tbl-wrap tr:last-child td { border-bottom: 0; }
+.m { font-family: var(--font-mono); font-size: 12px; font-weight: 600; padding: 2px 7px; border-radius: 4px; white-space: nowrap; }
+.m--get { background: color-mix(in oklab, var(--up) 18%, transparent); color: var(--up); }
+.m--post { background: var(--accent-soft); color: var(--accent); }
+.m--delete { background: color-mix(in oklab, var(--down) 16%, transparent); color: var(--down); }
+.auth { font-size: 13px; color: var(--text-2); white-space: nowrap; }
+
+.note { border: 1px solid var(--border); border-left: 3px solid var(--accent); background: var(--surface-1); border-radius: var(--radius-sm); padding: 14px 16px; margin: 16px 0; }
+.note--warn { border-left-color: var(--warn); background: var(--warn-soft); }
+.note p:last-child { margin: 0; }
+
+/* the key manager */
+.keys { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-1); padding: 20px; margin: 16px 0; }
+.keys__form { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.field { display: grid; gap: 6px; flex: 1 1 220px; }
+.field label { font-size: 14px; color: var(--text-2); font-weight: 500; }
+.field input[type="text"] { height: 40px; padding: 0 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text-1); font: 400 15px var(--font-ui); }
+.check { display: inline-flex; align-items: center; gap: 8px; height: 40px; font-size: 15px; cursor: pointer; }
+.check input { width: 18px; height: 18px; accent-color: var(--accent); }
+.keys__list { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 8px; }
+.keys__list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-2); margin: 0; }
+.keys__list .who { display: grid; min-width: 0; flex: 1 1 260px; }
+.keys__list .who b { font-weight: 600; }
+.keys__list .who code { background: none; border: 0; padding: 0; color: var(--text-2); font-size: 13px; overflow-wrap: anywhere; white-space: normal; }
+.tag { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--border-strong); color: var(--text-2); }
+.tag--trade { color: var(--accent); border-color: color-mix(in oklab, var(--accent) 45%, var(--border)); }
+.secret { margin-top: 16px; border: 1px solid color-mix(in oklab, var(--accent) 50%, var(--border)); border-radius: var(--radius); padding: 16px; background: var(--accent-soft); }
+.secret dl { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 8px 12px; align-items: center; margin: 10px 0 0; }
+.secret dt { color: var(--text-2); font-size: 14px; }
+.secret dd { margin: 0; font-family: var(--font-mono); font-size: 13px; overflow-wrap: anywhere; }
+.empty { color: var(--text-2); font-size: 15px; margin: 14px 0 0; }
+.status { min-height: 22px; font-size: 14px; color: var(--text-2); margin: 10px 0 0; }
+.status.err { color: var(--down); }
+
+footer { border-top: 1px solid var(--border); color: var(--text-3); font-size: 14px; padding: 24px; text-align: center; }
+
+@media (max-width: 960px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .side { position: static; max-height: none; padding: 16px 0 0; display: flex; gap: 4px; overflow-x: auto; white-space: nowrap; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+  .side h4 { display: none; }
+  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero h1 { font-size: 34px; }
+}
+@media (max-width: 560px) {
+  .top__in, .layout { padding: 0 16px; }
+  .brand small { display: none; }
+  .top__right .btn:not(.btn--primary) { display: none; }
+  .secret dl { grid-template-columns: minmax(0, 1fr); }
+  .steps > li { padding-left: 56px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top__in">
+    <a class="brand" href="/app/" aria-label="Franchise, back to the app">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="var(--accent)" d="M2.5 21.5V12a9.5 9.5 0 0 1 19 0v9.5h-6V12a3.5 3.5 0 0 0-7 0v9.5z" /></svg>
+      Franchise <small>Developers</small>
+    </a>
+    <div class="top__right">
+      <a class="btn btn--sm" href="/v1/openapi.json">OpenAPI spec</a>
+      <a class="btn btn--sm btn--primary" href="/app/">Open the app</a>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" aria-label="On this page">
+    <h4>Start</h4>
+    <a href="#start">Quick start</a>
+    <a href="#keys">Your API keys</a>
+    <a href="#signing">Signing requests</a>
+    <h4>Trading</h4>
+    <a href="#contracts">Markets and contracts</a>
+    <a href="#venues">Order book or quote</a>
+    <a href="#orders">Orders</a>
+    <a href="#rfq">Quotes (RFQ)</a>
+    <a href="#rest">REST reference</a>
+    <a href="#socket">Live socket</a>
+    <h4>Rules</h4>
+    <a href="#limits">Rate limits</a>
+    <a href="#errors">Errors</a>
+    <a href="#downloads">Downloads</a>
+  </nav>
+
+  <main id="main">
+    <div class="hero">
+      <h1>Trade Franchise from your own code.</h1>
+      <p class="lede">The same exchange the app trades on, over plain HTTPS and a live socket: market data without a key, and signed API keys for your account. Pro football franchises and players, college football players, La Liga clubs and players.</p>
+      <div class="facts" role="list">
+        <div role="listitem"><b>REST + socket</b><span>JSON in, JSON out</span></div>
+        <div role="listitem"><b>HMAC-SHA256</b><span>One signature a request</span></div>
+        <div role="listitem"><b>20 a second</b><span>Per key, bursts of 40</span></div>
+        <div role="listitem"><b>Book or quote</b><span>Firm prices from the desk</span></div>
+      </div>
+    </div>
+
+    <section id="start" aria-labelledby="h-start">
+      <h2 id="h-start">Quick start</h2>
+      <ol class="steps">
+        <li><b>Make a key.</b> Sign in to the app, then make a key <a href="#keys">below</a>. Tick "Can trade" if your program places orders. You see the secret once, so store it somewhere safe.</li>
+        <li><b>Read a book.</b> Market data needs no key: <code>GET /v1/markets/KC/book</code>.</li>
+        <li><b>Sign and send an order.</b> Put the key, a timestamp and a signature in three headers. The examples below do it for you.</li>
+      </ol>
+      <div class="code" data-tabs>
+        <div class="code__bar" role="tablist" aria-label="Language">
+          <button class="tab" role="tab" aria-selected="true" data-lang="py">Python</button>
+          <button class="tab" role="tab" aria-selected="false" data-lang="js">JavaScript</button>
+          <button class="tab" role="tab" aria-selected="false" data-lang="sh">curl</button>
+          <button class="btn btn--sm copy" type="button">Copy</button>
+        </div>
+<pre data-lang="py"><code><span class="c"># pip install nothing: franchise_client.py is one file (see Downloads)</span>
+<span class="k">from</span> franchise_client <span class="k">import</span> Franchise
+
+fr = Franchise(key=<span class="s">"fk_…"</span>, secret=<span class="s">"…"</span>, base_url=<span class="s" data-base>"http://localhost:7878"</span>)
+
+book = fr.book(<span class="s">"KC"</span>)
+best_bid = book[<span class="s">"bids"</span>][0][0]
+order = fr.place_order(<span class="s">"KC"</span>, <span class="s">"buy"</span>, qty=1, price=best_bid, client_order_id=<span class="s">"kc-bid-001"</span>)
+print(order[<span class="s">"order"</span>][<span class="s">"status"</span>])   <span class="c"># resting, filled, partial…</span>
+fr.cancel_all(<span class="s">"KC"</span>)</code></pre>
+<pre data-lang="js" hidden><code><span class="c">// Node 18 or later: fetch and crypto are built in</span>
+<span class="k">import</span> crypto <span class="k">from</span> <span class="s">"node:crypto"</span>;
+
+<span class="k">const</span> BASE = <span class="s" data-base>"http://localhost:7878"</span>, KEY = process.env.FR_KEY, SECRET = process.env.FR_SECRET;
+
+<span class="k">async function</span> call(method, path, body) {
+  <span class="k">const</span> ts = Date.now().toString();
+  <span class="k">const</span> data = body ? JSON.stringify(body) : <span class="s">""</span>;
+  <span class="k">const</span> sign = crypto.createHmac(<span class="s">"sha256"</span>, SECRET).update(ts + method + path + data).digest(<span class="s">"hex"</span>);
+  <span class="k">const</span> r = <span class="k">await</span> fetch(BASE + path, {
+    method,
+    headers: { <span class="s">"FR-API-KEY"</span>: KEY, <span class="s">"FR-API-TIMESTAMP"</span>: ts, <span class="s">"FR-API-SIGNATURE"</span>: sign, ...(data &amp;&amp; { <span class="s">"Content-Type"</span>: <span class="s">"application/json"</span> }) },
+    body: data || undefined,
+  });
+  <span class="k">const</span> json = <span class="k">await</span> r.json();
+  <span class="k">if</span> (!r.ok) <span class="k">throw new</span> Error(`${json.error.code}: ${json.error.message}`);
+  <span class="k">return</span> json;
+}
+
+<span class="k">const</span> { order } = <span class="k">await</span> call(<span class="s">"POST"</span>, <span class="s">"/v1/orders"</span>, { market: <span class="s">"KC"</span>, side: <span class="s">"buy"</span>, type: <span class="s">"limit"</span>, qty: <span class="s">"1"</span>, price: <span class="s">"9.2"</span>, clientOrderId: <span class="s">"kc-bid-001"</span> });
+console.log(order.status);</code></pre>
+<pre data-lang="sh" hidden><code><span class="c"># FR_KEY and FR_SECRET in your environment; openssl does the signing</span>
+TS=$(date +%s000)
+BODY=<span class="s">'{"market":"KC","side":"buy","type":"limit","qty":"1","price":"9.2"}'</span>
+SIG=$(printf <span class="s">'%s'</span> <span class="s">"${TS}POST/v1/orders${BODY}"</span> | openssl dgst -sha256 -hmac <span class="s">"$FR_SECRET"</span> | sed <span class="s">'s/^.* //'</span>)
+curl -s -X POST <span class="s" data-base-raw>http://localhost:7878</span>/v1/orders \
+  -H <span class="s">"FR-API-KEY: $FR_KEY"</span> -H <span class="s">"FR-API-TIMESTAMP: $TS"</span> -H <span class="s">"FR-API-SIGNATURE: $SIG"</span> \
+  -H <span class="s">"Content-Type: application/json"</span> -d <span class="s">"$BODY"</span></code></pre>
+      </div>
+      <div class="note"><p>Accounts trade with play money. Orders from the API and from the app meet in the same books, under the same margin, leverage and funding rules.</p></div>
+    </section>
+
+    <section id="keys" aria-labelledby="h-keys">
+      <h2 id="h-keys">Your API keys</h2>
+      <p class="muted">A key is read-only unless you tick "Can trade". An account has up to ten keys. Revoking a key stops every program using it at once.</p>
+      <div class="keys" id="keys-panel">
+        <div id="keys-signed-out" hidden>
+          <p class="empty" style="margin:0 0 12px">Sign in to the app to make and manage keys. This page uses the same sign-in.</p>
+          <a class="btn btn--primary" href="/app/#/signin">Sign in to Franchise</a>
+        </div>
+        <div id="keys-signed-in" hidden>
+          <form class="keys__form" id="key-form">
+            <div class="field">
+              <label for="key-label">Name</label>
+              <input type="text" id="key-label" maxlength="40" placeholder="Market maker, research…" autocomplete="off" />
+            </div>
+            <label class="check"><input type="checkbox" id="key-trade" /> Can trade</label>
+            <button class="btn btn--primary" type="submit" id="key-create">Create key</button>
+          </form>
+          <div class="secret" id="key-secret" hidden role="status">
+            <b>Copy your secret now. You won't see it again.</b>
+            <dl>
+              <dt>Key</dt><dd id="new-key-id"></dd><button class="btn btn--sm" type="button" data-copy="new-key-id">Copy</button>
+              <dt>Secret</dt><dd id="new-key-secret"></dd><button class="btn btn--sm" type="button" data-copy="new-key-secret">Copy</button>
+            </dl>
+          </div>
+          <ul class="keys__list" id="key-list" aria-label="Your keys"></ul>
+          <p class="empty" id="key-none" hidden>No keys yet.</p>
+        </div>
+        <p class="status" id="key-status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section id="signing" aria-labelledby="h-signing">
+      <h2 id="h-signing">Signing requests</h2>
+      <p>Everything about your account is signed. Send three headers:</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Header</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td><code>FR-API-KEY</code></td><td>Your key id, <code>fk_…</code></td></tr>
+          <tr><td><code>FR-API-TIMESTAMP</code></td><td>Now, in milliseconds since 1970. It has to be within 10 seconds of the server clock; <code>GET /v1/time</code> gives the server's.</td></tr>
+          <tr><td><code>FR-API-SIGNATURE</code></td><td><code>hex(HMAC_SHA256(secret, timestamp + METHOD + path?query + body))</code></td></tr>
+        </tbody>
+      </table></div>
+      <ul>
+        <li>The method is in capitals: <code>GET</code>, <code>POST</code>, <code>DELETE</code>.</li>
+        <li>The path includes the query string exactly as you send it, e.g. <code>/v1/fills?market=KC&amp;limit=50</code>.</li>
+        <li>The body is the exact bytes you send. A GET, a DELETE or a POST without a body signs an empty one.</li>
+        <li>The signature is lowercase or uppercase hex, either works.</li>
+      </ul>
+      <h3>A worked example</h3>
+      <p>With the secret <code>00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff</code>, this order</p>
+      <div class="code"><pre><code>POST /v1/orders
+FR-API-TIMESTAMP: 1795200000000
+{"market":"KC","side":"buy","type":"limit","qty":"1","price":"9.2"}</code></pre></div>
+      <p>signs this string:</p>
+      <div class="code"><pre><code>1795200000000POST/v1/orders{"market":"KC","side":"buy","type":"limit","qty":"1","price":"9.2"}</code></pre></div>
+      <p>and its signature is <code style="white-space:normal;overflow-wrap:anywhere">4e36a839cbcaf1a7772078190510ee9f681f35719ffed02c30f7f7968d6f4ddc</code>. If yours matches, your signing is right.</p>
+      <div class="note note--warn"><p>Keep the secret on your server. Anyone with it can trade your account. If one leaks, revoke the key and make another.</p></div>
+    </section>
+
+    <section id="contracts" aria-labelledby="h-contracts">
+      <h2 id="h-contracts">Markets and contracts</h2>
+      <p>Every market is a perpetual future: no expiry, hourly funding, settled in USD. A team or club trades in billions of dollars of value, a player in millions.</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Market</th><th>League</th><th>Price in</th><th>1 contract</th><th>Tick</th><th>Max leverage</th></tr></thead>
+        <tbody>
+          <tr><td>Pro football franchise, e.g. <code>KC</code></td><td><code>pro</code></td><td>$B</td><td>$10 × price</td><td>0.001</td><td>10×</td></tr>
+          <tr><td>Pro football player, e.g. <code>MAHOMES</code></td><td><code>pro</code></td><td>$M</td><td>$1 × price</td><td>0.01</td><td>4–5× by position, 2× when out</td></tr>
+          <tr><td>College football player, e.g. <code>RUSSELL-ALA</code></td><td><code>college</code></td><td>$M</td><td>$1 × price</td><td>0.001</td><td>3×, 2× when hurt</td></tr>
+          <tr><td>La Liga club, e.g. <code>RMA</code></td><td><code>spain</code></td><td>$B</td><td>$10 × price</td><td>0.001</td><td>5×</td></tr>
+          <tr><td>La Liga player, e.g. <code>MBAPPE-RMA</code></td><td><code>spain</code></td><td>$M</td><td>$1 × price</td><td>0.01</td><td>4×, 2× when out</td></tr>
+        </tbody>
+      </table></div>
+      <p><code>GET /v1/markets</code> carries each market's own <code>mult</code>, <code>tick</code>, <code>maxLeverage</code> and <code>maintRate</code>, so read them from there instead of hard-coding them. Prices, sizes and money are decimal strings, like <code>"9.215"</code>, so nothing is lost to floating point. Marks, fair values and percentages are plain numbers.</p>
+      <ul>
+        <li><b>Mark</b> is the price PnL and margin use. <b>Index</b> is the oracle: the book's average blended with the model's fair value. <b>Fair value</b> (<code>anchor</code>) is the model, rebuilt from scores and stats after every game.</li>
+        <li><b>Funding</b> settles every hour. When it's positive, longs pay shorts. <code>GET /v1/markets/{symbol}/funding</code> gives the predicted rate and the history.</li>
+        <li>A market closes for good when its player leaves the league (a college player drafted or transferred out, a La Liga player gone abroad). Open positions settle at fair value, and the market shows <code>delisted: true</code>.</li>
+      </ul>
+    </section>
+
+    <section id="venues" aria-labelledby="h-venues">
+      <h2 id="h-venues">Order book or quote</h2>
+      <p>Every market has one market maker that is always there: the Franchise desk. How you trade with it depends on the market's <code>venue</code>, which <code>/v1/markets</code> carries.</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Venue</th><th>Markets</th><th>How you trade</th></tr></thead>
+        <tbody>
+          <tr><td><code>book</code></td><td>Every pro franchise and La Liga club, and the players that trade the most</td><td>A central order book. The desk keeps quotes at the inside; anyone can rest orders beside it.</td></tr>
+          <tr><td><code>rfq</code></td><td>The other players</td><td>Ask the desk for a price (<a href="#rfq">Quotes</a>). Market, IOC and FOK orders also work and trade at the desk's price at once. A resting or post-only order is refused with <code>rfq_market</code>.</td></tr>
+        </tbody>
+      </table></div>
+      <p>A player market moves to the order book once real traders (people and API keys) put $25,000 through it in 7 days, from at least 5 accounts. It goes back to quotes when its 7-day volume drops under $10,000, after at least a week on the book. When a market moves to quotes, its resting orders are cancelled. In an RFQ market the desk's standing price stands in for the book: it's the <code>bid</code> and <code>ask</code> in <code>/v1/markets</code> and the <code>deskQuote</code> in <code>/v1/markets/{symbol}/book</code>, and it feeds the mark, the index and funding.</p>
+    </section>
+
+    <section id="orders" aria-labelledby="h-orders">
+      <h2 id="h-orders">Orders</h2>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Field</th><th>Values</th></tr></thead>
+        <tbody>
+          <tr><td><code>market</code></td><td>A symbol from <code>/v1/markets</code></td></tr>
+          <tr><td><code>side</code></td><td><code>buy</code> (long) or <code>sell</code> (short)</td></tr>
+          <tr><td><code>type</code></td><td><code>limit</code> (the default) or <code>market</code></td></tr>
+          <tr><td><code>qty</code></td><td>Whole contracts, as a string or a number</td></tr>
+          <tr><td><code>price</code></td><td>Needed for a limit order: a multiple of the market's tick</td></tr>
+          <tr><td><code>tif</code></td><td><code>gtc</code> rests until filled or cancelled (limit default), <code>ioc</code> fills what it can now (market default), <code>fok</code> fills all now or nothing</td></tr>
+          <tr><td><code>postOnly</code></td><td><code>true</code> refuses an order that would take liquidity</td></tr>
+          <tr><td><code>reduceOnly</code></td><td><code>true</code> only shrinks a position, never flips it</td></tr>
+          <tr><td><code>clientOrderId</code></td><td>Your id: 1–64 letters, digits, <code>-</code> or <code>_</code></td></tr>
+        </tbody>
+      </table></div>
+      <p>The answer is the order as the matching engine left it. <code>status</code> is <code>filled</code>, <code>partial</code> (the rest rests), <code>resting</code> or <code>cancelled</code> (an IOC or FOK that couldn't fill), with <code>filled</code>, <code>avgPrice</code> and <code>remaining</code>.</p>
+      <h3>Safe retries</h3>
+      <p>If a request times out, you can't tell whether the order went in. Send a <code>clientOrderId</code> and retry with the same one: within a day, the same id returns the first answer with <code>"duplicate": true</code> and places nothing new. <code>GET /v1/orders</code> shows each resting order's <code>clientOrderId</code>, and <code>DELETE /v1/orders?clientOrderId=…</code> cancels by it.</p>
+      <div class="code"><pre><code>{
+  <span class="s">"order"</span>: { <span class="s">"id"</span>: 8812734, <span class="s">"clientOrderId"</span>: <span class="s">"kc-bid-001"</span>, <span class="s">"market"</span>: <span class="s">"KC"</span>, <span class="s">"side"</span>: <span class="s">"buy"</span>, <span class="s">"type"</span>: <span class="s">"limit"</span>,
+             <span class="s">"status"</span>: <span class="s">"resting"</span>, <span class="s">"filled"</span>: <span class="s">"0"</span>, <span class="s">"avgPrice"</span>: null, <span class="s">"remaining"</span>: <span class="s">"1"</span>, <span class="s">"ts"</span>: 1795200000123 },
+  <span class="s">"duplicate"</span>: false
+}</code></pre></div>
+    </section>
+
+    <section id="rfq" aria-labelledby="h-rfq">
+      <h2 id="h-rfq">Quotes (RFQ)</h2>
+      <p>In an RFQ market, ask for a size and get a firm two-way price: the <code>ask</code> is what you pay buying, the <code>bid</code> what you get selling. Take it within 10 seconds with the side you want, for the whole size. A quote is used once, and a score update voids it early.</p>
+      <div class="code"><div class="code__bar"><span class="muted" style="padding:6px 10px 8px;font-size:14px">Python, with the client</span><button class="btn btn--sm copy" type="button">Copy</button></div><pre><code>q = fr.quote(<span class="s">"MAHOMES"</span>, <span class="s">"5"</span>)[<span class="s">"quote"</span>]
+print(q[<span class="s">"bid"</span>], q[<span class="s">"ask"</span>], q[<span class="s">"expiresMs"</span>])   <span class="c"># "158.62" "159.71" 1795200010123</span>
+fill = fr.accept_quote(q[<span class="s">"id"</span>], <span class="s">"buy"</span>)            <span class="c"># 5 contracts at 159.71</span></code></pre></div>
+      <ul>
+        <li>The desk's room is set by its capital. A side it can't take for your size comes back as <code>null</code>, with <code>maxBuyQty</code> and <code>maxSellQty</code> saying how much it can do. A side that brings its inventory back toward flat is always quoted.</li>
+        <li>Bigger sizes get wider prices, and the price leans against the desk's inventory: when it's short, both its bid and ask sit higher.</li>
+        <li>Errors: <code>quote_expired</code> after <code>expiresMs</code>; <code>quote_void</code> after a score update, or when the desk's room changed; <code>not_found</code> once it's used; <code>book_market</code> if the market has an order book; at most 20 live quotes per account.</li>
+        <li>Taking a quote answers with an order like any other, with <code>type: "rfq"</code> and the <code>quoteId</code> it took (and no <code>clientOrderId</code>).</li>
+        <li>Margin is checked when you take the quote, exactly as for an order. Fills show <code>role: "rfq"</code> in <code>/v1/fills</code>.</li>
+      </ul>
+    </section>
+
+    <section id="rest" aria-labelledby="h-rest">
+      <h2 id="h-rest">REST reference</h2>
+      <p class="muted">Every path is under the app's address, e.g. <code data-base-raw>http://localhost:7878</code>. Symbols aren't case-sensitive. The machine-readable version is <a href="/v1/openapi.json">/v1/openapi.json</a> (OpenAPI 3.1).</p>
+      <h3>Market data</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Call</th><th>Returns</th></tr></thead>
+        <tbody>
+          <tr><td><span class="m m--get">GET</span> <code>/v1/time</code></td><td><code>serverTime</code> in milliseconds</td></tr>
+          <tr><td><span class="m m--get">GET</span> <code>/v1/markets</code></td><td>Every open market. Filter with <code>?league=pro|college|spain</code> and <code>?kind=team|player</code>; <code>includeClosed=true</code> adds closed ones.</td></tr>
+          <tr><td><span class="m m--get">GET</span> <code>/v1/markets/{symbol}</code></td><td>One market: mark, index, fair value, best bid and ask, 24h change and volume, open interest, funding, leverage, contract specs</td></tr>
+          <tr><td><span class="m m--get">GET</span> <code>/v1/markets/{symbol}/book</code></td><td><code>bids</code> and <code>asks</code> as <code>[price, contracts]</code>, best first. <code>?depth=</code> 1–100 (20). An RFQ market has none: its <code>deskQuote</code> holds the desk's price.</td></tr>
+          <tr><td><span class="m m--get">GET</span> <code>/v1/markets/{symbol}/trades</code></td><td>Recent trades, newest first. <code>?limit=</code> up to 200.</td></tr>
+          <tr><td><span class="m m--get">GET</span> <code>/v1/markets/{symbol}/candles</code></td><td>Candles, oldest first. <code>?tf=</code> seconds (60 by default; minute candles cover the last day, hourly ones 30 days, daily ones a year), <code>?limit=</code> up to 2000.</td></tr>
+          <tr><td><span class="m m--get">GET</span> <code>/v1/markets/{symbol}/funding</code></td><td>The predicted rate, the next settlement and past settlements</td></tr>
+        </tbody>
+      </table></div>
+      <h3>Your account <span class="auth">signed, any key</span></h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Call</th><th>Returns</th></tr></thead>
+        <tbody>
+          <tr><td><span class="m m--get">GET</span> <code>/v1/account</code></td><td>Balance, equity, unrealised PnL, margin used, free collateral, maintenance, account leverage, leverage per market</td></tr>
+          <tr><td><span class="m m--get">GET</span> <code>/v1/positions</code></td><td>Open positions: size (+ long, − short), entry, mark, notional, margin, unrealised PnL, liquidation price, funding paid</td></tr>
+          <tr><td><span class="m m--get">GET</span> <code>/v1/orders</code></td><td>Resting orders, with their <code>clientOrderId</code>. <code>?market=</code></td></tr>
+          <tr><td><span class="m m--get">GET</span> <code>/v1/fills</code></td><td>Your fills, newest first: price, qty, fee, realised PnL, maker or taker. <code>?market=</code> <code>?limit=</code></td></tr>
+          <tr><td><span class="m m--get">GET</span> <code>/v1/funding-payments</code></td><td>Funding you paid or received. <code>?market=</code> <code>?limit=</code></td></tr>
+        </tbody>
+      </table></div>
+      <h3>Trading <span class="auth">signed, a key that can trade</span></h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Call</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><td><span class="m m--post">POST</span> <code>/v1/orders</code></td><td>Places an order (see <a href="#orders">Orders</a>)</td></tr>
+          <tr><td><span class="m m--post">POST</span> <code>/v1/rfq</code></td><td>Asks the desk for a firm two-way price: <code>{"market":"MAHOMES","qty":"5"}</code> (see <a href="#rfq">Quotes</a>)</td></tr>
+          <tr><td><span class="m m--post">POST</span> <code>/v1/rfq/{id}/accept</code></td><td>Takes a quote whole: <code>{"side":"buy"}</code>, optionally <code>"reduceOnly":true</code></td></tr>
+          <tr><td><span class="m m--delete">DELETE</span> <code>/v1/orders/{id}</code></td><td>Cancels one order</td></tr>
+          <tr><td><span class="m m--delete">DELETE</span> <code>/v1/orders</code></td><td>Cancels by <code>?clientOrderId=</code>, every order in <code>?market=</code>, or every order you have</td></tr>
+          <tr><td><span class="m m--post">POST</span> <code>/v1/positions/{symbol}/close</code></td><td>Closes the whole position with a reduce-only market order (against the desk in an RFQ market)</td></tr>
+          <tr><td><span class="m m--post">POST</span> <code>/v1/leverage</code></td><td>Sets a market's leverage: <code>{"market":"KC","leverage":5}</code></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="socket" aria-labelledby="h-socket">
+      <h2 id="h-socket">Live socket</h2>
+      <p>Connect to <code data-ws>ws://localhost:7878/v1/ws</code>. Without signing in you get every market each second. Subscribe to a market for its book every half second and its order flow every tenth. Sign in for your account each second.</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>You send</th><th>For</th></tr></thead>
+        <tbody>
+          <tr><td><code>{"op":"auth","key":"fk_…","ts":1795200000000,"sign":"…"}</code></td><td>Your account. Sign <code>ts + "GET" + "/v1/ws"</code>. Any key works.</td></tr>
+          <tr><td><code>{"op":"subscribe","market":"KC"}</code></td><td>One market's book and flow. A new subscribe replaces the old one.</td></tr>
+          <tr><td><code>{"op":"unsubscribe"}</code></td><td>Stops the book and flow</td></tr>
+          <tr><td><code>{"op":"ping"}</code></td><td>A <code>pong</code> with the server time</td></tr>
+        </tbody>
+      </table></div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>You get <code>{"t": …, "d": …}</code></th><th>What it holds</th></tr></thead>
+        <tbody>
+          <tr><td><code>markets</code></td><td>Every market's summary (as <code>/v1/markets</code>), each second</td></tr>
+          <tr><td><code>book</code></td><td>The subscribed book: 40 levels a side, recent trades, the funding legs</td></tr>
+          <tr><td><code>flow</code></td><td>Each order added, cancelled or filled in that book since the last message, with a sequence number</td></tr>
+          <tr><td><code>me</code></td><td>Your account: equity, positions, resting orders, recent fills</td></tr>
+          <tr><td><code>auth</code> · <code>error</code> · <code>pong</code></td><td>Answers to your messages; an <code>error</code> carries <code>code</code> and <code>message</code></td></tr>
+        </tbody>
+      </table></div>
+      <div class="code"><div class="code__bar"><span class="muted" style="padding:6px 10px 8px;font-size:14px">Python, with the client</span><button class="btn btn--sm copy" type="button">Copy</button></div><pre><code><span class="k">import</span> asyncio
+<span class="k">from</span> franchise_client <span class="k">import</span> Franchise
+
+<span class="k">async def</span> main():
+    fr = Franchise(key=<span class="s">"fk_…"</span>, secret=<span class="s">"…"</span>, base_url=<span class="s" data-base>"http://localhost:7878"</span>)
+    <span class="k">async for</span> msg <span class="k">in</span> fr.stream(<span class="s">"KC"</span>):   <span class="c"># pip install websockets</span>
+        <span class="k">if</span> msg[<span class="s">"t"</span>] == <span class="s">"book"</span>:
+            print(msg[<span class="s">"d"</span>][<span class="s">"bids"</span>][0], msg[<span class="s">"d"</span>][<span class="s">"asks"</span>][0])
+
+asyncio.run(main())</code></pre></div>
+    </section>
+
+    <section id="limits" aria-labelledby="h-limits">
+      <h2 id="h-limits">Rate limits</h2>
+      <p>Each key gets 20 requests a second, with bursts up to 40. Calls without a key (public market data) get 10 a second per address, with bursts up to 30. Every answer carries <code>X-RateLimit-Limit</code> and <code>X-RateLimit-Remaining</code>. Over the limit, you get a <code>429</code> with <code>Retry-After</code> in seconds; wait that long and carry on.</p>
+      <p>For a live view, use the socket instead of polling: it pushes the same data without counting against your limit.</p>
+    </section>
+
+    <section id="errors" aria-labelledby="h-errors">
+      <h2 id="h-errors">Errors</h2>
+      <p>Every error has the same shape, <code>{"error": {"code": "…", "message": "…"}}</code>. Programs should branch on <code>code</code>; the message explains it in plain words.</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Status</th><th>Code</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td>400</td><td><code>bad_request</code></td><td>A field is missing or malformed, or one is misspelt (unknown fields are refused, not ignored)</td></tr>
+          <tr><td>401</td><td><code>missing_signature</code> · <code>bad_timestamp</code> · <code>timestamp_out_of_window</code> · <code>unknown_key</code> · <code>invalid_signature</code></td><td>Signing went wrong; the message says how</td></tr>
+          <tr><td>403</td><td><code>read_only_key</code></td><td>That key can't trade</td></tr>
+          <tr><td>404</td><td><code>not_found</code></td><td>No such market, order or position</td></tr>
+          <tr><td>422</td><td><code>rejected</code></td><td>The exchange refused the order: not enough margin, a price off the tick, a closed market, leverage over the cap…</td></tr>
+          <tr><td>422</td><td><code>rfq_market</code> · <code>book_market</code></td><td>A resting order in a market that trades by quote, or a quote asked in one with an order book</td></tr>
+          <tr><td>422</td><td><code>quote_expired</code> · <code>quote_void</code></td><td>The quote ran out, a score update moved the price, or the desk's room changed: ask again</td></tr>
+          <tr><td>429</td><td><code>rate_limited</code></td><td>Slow down; see <code>Retry-After</code></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="downloads" aria-labelledby="h-downloads">
+      <h2 id="h-downloads">Downloads</h2>
+      <ul>
+        <li><a href="/developers/franchise_client.py" download>franchise_client.py</a> is a Python client in one file, with every call above, signing, clock sync and the socket. REST needs nothing beyond the standard library.</li>
+        <li><a href="/v1/openapi.json">openapi.json</a> describes every endpoint in OpenAPI 3.1, for code generators and API tools.</li>
+      </ul>
+    </section>
+  </main>
+</div>
+<footer>Franchise · Trading API v1 · Accounts trade with play money.</footer>
+
+<script>
+(() => {
+  const origin = location.origin;
+  // examples show this server's own address
+  document.querySelectorAll("[data-base]").forEach((el) => (el.textContent = `"${origin}"`));
+  document.querySelectorAll("[data-base-raw]").forEach((el) => (el.textContent = origin));
+  document.querySelectorAll("[data-ws]").forEach((el) => (el.textContent = origin.replace(/^http/, "ws") + "/v1/ws"));
+
+  // language tabs, remembered
+  const LANG = "franchise.devLang";
+  const setLang = (lang) => {
+    document.querySelectorAll("[data-tabs]").forEach((box) => {
+      box.querySelectorAll("button.tab").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.lang === lang)));
+      box.querySelectorAll("pre[data-lang]").forEach((p) => (p.hidden = p.dataset.lang !== lang));
+    });
+    try { localStorage.setItem(LANG, lang); } catch {}
+  };
+  document.querySelectorAll("button.tab").forEach((b) => b.addEventListener("click", () => setLang(b.dataset.lang)));
+  try { const l = localStorage.getItem(LANG); if (l) setLang(l); } catch {}
+
+  const flash = (btn, text) => { const was = btn.textContent; btn.textContent = text; setTimeout(() => (btn.textContent = was), 1400); };
+  const copyText = async (text, btn) => {
+    try { await navigator.clipboard.writeText(text); flash(btn, "Copied"); } catch { flash(btn, "Select and copy"); }
+  };
+  document.querySelectorAll(".code .copy").forEach((btn) =>
+    btn.addEventListener("click", () => {
+      const pre = [...btn.closest(".code").querySelectorAll("pre")].find((p) => !p.hidden);
+      copyText(pre.innerText, btn);
+    }),
+  );
+  document.querySelectorAll("[data-copy]").forEach((btn) => btn.addEventListener("click", () => copyText(document.getElementById(btn.dataset.copy).textContent, btn)));
+
+  // the side menu follows the page
+  const links = [...document.querySelectorAll(".side a")];
+  const spy = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) links.forEach((a) => a.setAttribute("aria-current", String(a.getAttribute("href") === `#${e.target.id}`)));
+  }, { rootMargin: "-30% 0px -60% 0px" });
+  document.querySelectorAll("main section[id]").forEach((s) => spy.observe(s));
+
+  // ---- keys: the app's sign-in, from this browser ----
+  const $ = (id) => document.getElementById(id);
+  let token = null;
+  try { token = localStorage.getItem("gridiron.token"); } catch {}
+  const status = (text, err = false) => { $("key-status").textContent = text; $("key-status").classList.toggle("err", err); };
+  const api = async (method, path, body) => {
+    const r = await fetch(path, { method, headers: { Authorization: `Bearer ${token}`, ...(body ? { "Content-Type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined });
+    const json = await r.json().catch(() => ({}));
+    if (r.status === 401) { signedOut(); throw new Error("Your session ended. Sign in again."); }
+    if (!r.ok) throw new Error(json.error?.message || json.error || "That didn't work. Try again.");
+    return json;
+  };
+  const signedOut = () => { $("keys-signed-out").hidden = false; $("keys-signed-in").hidden = true; };
+  const when = (ts) => (ts ? new Date(ts * 1000).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "never");
+
+  const render = (keys) => {
+    const list = $("key-list");
+    list.replaceChildren();
+    $("key-none").hidden = keys.length > 0;
+    for (const k of keys) {
+      const li = document.createElement("li");
+      const who = document.createElement("span");
+      who.className = "who";
+      const name = document.createElement("b");
+      name.textContent = k.label;
+      const id = document.createElement("code");
+      id.textContent = k.id;
+      const meta = document.createElement("small");
+      meta.className = "muted";
+      meta.textContent = `Made ${when(k.createdTs)} · last used ${when(k.lastUsedTs)}`;
+      who.append(name, id, meta);
+      const tag = document.createElement("span");
+      tag.className = `tag${k.trade ? " tag--trade" : ""}`;
+      tag.textContent = k.trade ? "Can trade" : "Read only";
+      const revoke = document.createElement("button");
+      revoke.type = "button";
+      revoke.className = "btn btn--sm btn--danger";
+      revoke.textContent = "Revoke";
+      revoke.addEventListener("click", async () => {
+        if (!confirm(`Revoke "${k.label}" (${k.id})? Programs using it stop at once. This can't be undone.`)) return;
+        revoke.disabled = true;
+        try {
+          await api("DELETE", `/api/keys/${encodeURIComponent(k.id)}`);
+          status(`Revoked "${k.label}".`);
+          load();
+        } catch (e) { status(e.message, true); revoke.disabled = false; }
+      });
+      li.append(who, tag, revoke);
+      list.append(li);
+    }
+    $("key-create").disabled = keys.length >= 10;
+    if (keys.length >= 10) status("You have ten keys, the most an account can have. Revoke one to make another.");
+  };
+  const load = async () => {
+    try { render((await api("GET", "/api/keys")).keys); } catch (e) { status(e.message, true); }
+  };
+
+  $("key-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = $("key-create");
+    btn.disabled = true;
+    status("");
+    try {
+      const k = await api("POST", "/api/keys", { label: $("key-label").value.trim(), trade: $("key-trade").checked });
+      $("new-key-id").textContent = k.id;
+      $("new-key-secret").textContent = k.secret;
+      $("key-secret").hidden = false;
+      $("key-label").value = "";
+      $("key-trade").checked = false;
+      status(`Made "${k.label}" (${k.trade ? "can trade" : "read only"}).`);
+      await load();
+    } catch (err) { status(err.message, true); }
+    finally { btn.disabled = false; }
+  });
+
+  if (token) { $("keys-signed-in").hidden = false; load(); } else signedOut();
+})();
+</script>
+</body>
+</html>

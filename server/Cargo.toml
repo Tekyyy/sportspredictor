@@ -1,0 +1,29 @@
+[package]
+name = "gridiron-server"
+version = "0.1.0"
+edition = "2021"
+description = "Franchise: order gateway, accounts, valuation oracle, funding, liquidations"
+
+[[bin]]
+name = "gridiron"
+path = "src/main.rs"
+
+[dependencies]
+engine = { package = "gridiron-engine", path = "../engine" }
+axum = { version = "0.8", features = ["ws"] }
+tokio = { version = "1", features = ["full"] }
+tower-http = { version = "0.6", features = ["fs", "set-header", "compression-gzip"] }
+tower = { version = "0.5", features = ["util"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rust_decimal = { version = "1.36", features = ["serde-with-str", "maths"] }
+rust_decimal_macros = "1.36"
+rand = "0.8"
+argon2 = "0.5"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "gzip", "json"] }
+parking_lot = "0.12"
+anyhow = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+hex = "0.4"
+hmac = "0.12"
+sha2 = "0.10"

@@ -1,0 +1,39 @@
+# This repository holds only the exchange and its trading app. Everything else in the
+# working folder stays local: only the paths re-included below are ever committed.
+/*
+!/.gitignore
+!/README.md
+!/Cargo.toml
+!/Cargo.lock
+!/run.sh
+!/run.ps1
+!/engine/
+!/server/
+!/ui/
+!/data/
+
+# ui/: the trading app and the API docs page
+/ui/*
+!/ui/app/
+!/ui/src/
+!/ui/tests/
+!/ui/package.json
+!/ui/package-lock.json
+!/ui/tsconfig.json
+!/ui/vite.config.ts
+!/ui/public/
+/ui/public/*
+!/ui/public/developers/
+!/ui/public/favicon.svg
+
+# data/: only the editable franchise valuations; the rest is written at run time
+/data/*
+!/data/franchises.json
+
+# build output and caches wherever they appear
+target/
+node_modules/
+dist/
+__pycache__/
+*.pyc
+*.log

@@ -1,0 +1,2659 @@
+/* ---------------------------------------------------------------------------
+   Franchise — simple view
+   The landing page's look (franchise-trade.com): Host Grotesk 400/500/600,
+   near-black ground, lime action with dark ink, sharp corners, tonal
+   secondary buttons. Every rule is scoped under .simple, so Pro never
+   changes. Type: 12 meta · 14 secondary · 16 body, headings step up from 16.
+--------------------------------------------------------------------------- */
+
+.simple {
+  --s-bg: #090d12;
+  --s-surface: #0f151c;
+  --s-surface-2: #151d27;
+  --s-line: #1d2834;
+  --s-line-strong: #2c3a49;
+  --s-ink: #edf1f5;
+  --s-muted: #a9b5c1;
+  --s-faint: #808d99;
+  --s-action: #c8f169;
+  --s-action-ink: #090d12;
+  --s-accent: #c8f169;
+  --s-up: #34d27b;
+  --s-down: #ff6b6b;
+  --s-up-soft: rgba(52, 210, 123, 0.12);
+  --s-down-soft: rgba(255, 107, 107, 0.12);
+  --s-warn: #fab219;
+  --s-tint: color-mix(in oklab, var(--s-ink) 8%, var(--s-bg));
+  --s-tint-hover: color-mix(in oklab, var(--s-ink) 14%, var(--s-bg));
+  --s-focus: #c8f169;
+  --s-r-sm: 4px;
+  --s-r: 6px;
+  --s-r-lg: 8px;
+  --s-font: "Host Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --s-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --s-dur: 180ms;
+  --s-press: 120ms;
+  --s-gutter: 32px;
+  --s-max: 1200px;
+  --s-top-h: 64px;
+  /* the shared marks (team badges, sparklines) read the app's tokens */
+  --up: var(--s-up);
+  --down: var(--s-down);
+  --accent: var(--s-accent);
+
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--s-bg);
+  color: var(--s-ink);
+  font-family: var(--s-font);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+:root[data-theme="light"] .simple {
+  --s-bg: #f3f4f1;
+  --s-surface: #ffffff;
+  --s-surface-2: #eceee9;
+  --s-line: #e0e2dc;
+  --s-line-strong: #c9cdc4;
+  --s-ink: #0d1117;
+  --s-muted: #49525d;
+  --s-faint: #5f6873;
+  --s-action: #0d1117;
+  --s-action-ink: #ffffff;
+  --s-accent: #2f6b00;
+  --s-up: #0a8a3a;
+  --s-down: #d12b2b;
+  --s-up-soft: rgba(10, 138, 58, 0.1);
+  --s-down-soft: rgba(209, 43, 43, 0.09);
+  --s-warn: #9a6200;
+  --s-focus: #2f6b00;
+}
+
+.simple *,
+.simple *::before,
+.simple *::after {
+  box-sizing: border-box;
+}
+.simple :focus-visible {
+  outline: 2px solid var(--s-focus);
+  outline-offset: 2px;
+  border-radius: var(--s-r-sm);
+}
+.simple a {
+  color: inherit;
+}
+/* kept weak (:where) so Pro panels opened here, like Advanced stats, keep their own spacing */
+.simple :where(h1, h2, h3, p) {
+  margin: 0;
+}
+.simple .up {
+  color: var(--s-up);
+}
+.simple .down {
+  color: var(--s-down);
+}
+.simple .flat {
+  color: var(--s-muted);
+}
+
+.simple .s-skip {
+  position: absolute;
+  left: 16px;
+  top: -48px;
+  z-index: 60;
+  padding: 10px 14px;
+  background: var(--s-action);
+  color: var(--s-action-ink);
+  border-radius: var(--s-r-sm);
+  font-weight: 500;
+  text-decoration: none;
+}
+.simple .s-skip:focus {
+  top: 12px;
+}
+
+/* ---- top bar ------------------------------------------------------------ */
+.simple .s-top {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: color-mix(in oklab, var(--s-bg) 94%, transparent);
+  border-bottom: 1px solid var(--s-line);
+}
+.simple .s-top__in {
+  max-width: var(--s-max);
+  height: var(--s-top-h);
+  margin: 0 auto;
+  padding: 0 var(--s-gutter);
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+.simple .s-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.simple .s-nav {
+  display: flex;
+  gap: 22px;
+  min-width: 0;
+}
+.simple .s-nav__short {
+  display: none;
+}
+.simple .s-nav a {
+  position: relative;
+  padding: 8px 0;
+  color: var(--s-muted);
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: color var(--s-dur) var(--s-ease);
+}
+.simple .s-nav a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--s-dur) var(--s-ease);
+}
+.simple .s-nav a:hover,
+.simple .s-nav a[aria-current="page"] {
+  color: var(--s-ink);
+}
+.simple .s-nav a:hover::after,
+.simple .s-nav a[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+.simple .s-top__right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.simple .s-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--s-r-sm);
+  background: var(--s-tint);
+  color: var(--s-ink);
+  cursor: pointer;
+  transition: background-color var(--s-dur) var(--s-ease), transform var(--s-press) var(--s-ease);
+}
+.simple .s-icon-btn:hover {
+  background: var(--s-tint-hover);
+}
+.simple .s-icon-btn svg {
+  width: 16px;
+  height: 16px;
+}
+.simple .s-balance {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: 2px 4px 2px 12px;
+  border-left: 1px solid var(--s-line);
+  text-decoration: none;
+  line-height: 1.25;
+}
+.simple .s-balance small {
+  font-size: 12px;
+  color: var(--s-muted);
+}
+.simple .s-balance b {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* the Pro switch, off (the simple view) */
+.simple .s-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--s-r-sm);
+  background: var(--s-tint);
+  color: var(--s-ink);
+  font: 500 14px/1 var(--s-font);
+  cursor: pointer;
+  transition: background-color var(--s-dur) var(--s-ease), transform var(--s-press) var(--s-ease);
+}
+.simple .s-switch:hover {
+  background: var(--s-tint-hover);
+}
+.simple .s-switch__track {
+  position: relative;
+  width: 28px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--s-line-strong);
+}
+.simple .s-switch__track i {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--s-ink);
+}
+
+/* ---- bottom tabs (phones) ----------------------------------------------- */
+.simple .s-tabs {
+  display: none;
+}
+
+/* ---- page --------------------------------------------------------------- */
+.simple .s-main {
+  flex: 1;
+  outline: none;
+}
+.simple .s-page {
+  max-width: var(--s-max);
+  margin: 0 auto;
+  padding: 48px var(--s-gutter) 96px;
+}
+.simple .s-h1 {
+  font-size: clamp(32px, 1.6vw + 22px, 44px);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.simple .s-h2 {
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.simple .s-lede {
+  margin-top: 12px;
+  max-width: 60ch;
+  color: var(--s-muted);
+  font-size: 18px;
+  line-height: 1.5;
+}
+.simple .s-muted {
+  color: var(--s-muted);
+}
+.simple .s-meta {
+  font-size: 12px;
+  color: var(--s-muted);
+}
+
+/* ---- buttons ------------------------------------------------------------ */
+.simple .s-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: var(--s-r-sm);
+  font: 500 16px/1 var(--s-font);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--s-dur) var(--s-ease), color var(--s-dur) var(--s-ease), border-color var(--s-dur) var(--s-ease),
+    transform var(--s-press) var(--s-ease);
+}
+.simple .s-btn--primary {
+  background: var(--s-action);
+  color: var(--s-action-ink);
+}
+.simple .s-btn--primary:not(:disabled):hover {
+  background: color-mix(in oklab, var(--s-action) 86%, var(--s-bg));
+}
+.simple .s-btn--tonal {
+  background: var(--s-tint);
+  color: var(--s-ink);
+}
+.simple .s-btn--tonal:not(:disabled):hover {
+  background: var(--s-tint-hover);
+}
+.simple .s-btn--sm {
+  height: 36px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+.simple .s-btn--lg {
+  height: 52px;
+  padding: 0 24px;
+  font-size: 18px;
+}
+.simple .s-btn--block {
+  width: 100%;
+}
+.simple .s-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* the step: 1px up on hover, a press on click; linked cards lift 2px */
+@media (hover: hover) and (pointer: fine) {
+  .simple :is(.s-btn, .s-switch, .s-icon-btn):not(:disabled):hover {
+    transform: translateY(-1px);
+  }
+  .simple .s-card--link:hover {
+    transform: translateY(-2px);
+    border-color: var(--s-line-strong);
+  }
+}
+.simple :is(.s-btn, .s-switch, .s-icon-btn):not(:disabled):active {
+  transform: translateY(1px) scale(0.985);
+}
+
+/* ---- cards -------------------------------------------------------------- */
+.simple .s-card {
+  background: var(--s-surface);
+  border: 1px solid var(--s-line);
+  border-radius: var(--s-r-lg);
+}
+.simple .s-card--link {
+  display: block;
+  text-decoration: none;
+  transition: transform var(--s-dur) var(--s-ease), border-color var(--s-dur) var(--s-ease);
+}
+
+/* ---- shared page parts -------------------------------------------------- */
+.simple .s-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.simple .s-section {
+  margin-top: 64px;
+}
+.simple .s-section__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.simple .s-link {
+  position: relative;
+  color: var(--s-ink);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.simple .s-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0.35);
+  transform-origin: left;
+  transition: transform var(--s-dur) var(--s-ease);
+}
+.simple .s-link:hover::after {
+  transform: scaleX(1);
+}
+.simple .s-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 272px), 1fr));
+  gap: 16px;
+}
+.simple .s-grid--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 1023px) {
+  .simple .s-grid--3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .simple .s-grid--3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.simple .s-grid--wide {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+}
+.simple .s-skel {
+  display: block;
+  border-radius: var(--s-r-sm);
+  background: linear-gradient(90deg, var(--s-surface-2), var(--s-tint), var(--s-surface-2));
+  background-size: 200% 100%;
+  animation: s-shimmer 1.4s linear infinite;
+}
+@keyframes s-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+.simple .s-change {
+  font-size: 14px;
+  font-weight: 500;
+}
+.simple .s-dot {
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  margin: 0 10px;
+  border-radius: 50%;
+  background: var(--s-faint);
+  vertical-align: middle;
+}
+.simple .ident-text small {
+  color: var(--s-muted);
+  font-size: 14px;
+}
+.simple .ident-text b {
+  font-size: 16px;
+}
+.simple .s-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 32px;
+}
+.simple .s-empty h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.simple .s-empty p {
+  color: var(--s-muted);
+  margin-bottom: 12px;
+}
+.simple .s-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+.simple .s-facts {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+.simple .s-facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+.simple .s-facts dt {
+  color: var(--s-muted);
+}
+.simple .s-facts dd {
+  margin: 0;
+  font-weight: 500;
+  text-align: right;
+}
+
+/* ---- market card -------------------------------------------------------- */
+.simple .s-mcard {
+  padding: 20px;
+  min-width: 0;
+}
+.simple .s-mcard__row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+}
+.simple .s-mcard__px {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.simple .s-mcard__px b {
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.simple .s-mcard--skeleton {
+  min-height: 140px;
+}
+
+/* ---- position card ------------------------------------------------------ */
+.simple .s-pos {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  min-width: 0;
+}
+.simple .s-pos__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.simple .s-pos__name {
+  min-width: 0;
+  text-decoration: none;
+}
+.simple .s-pos__name:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.simple .s-dir {
+  flex: none;
+  padding: 4px 8px;
+  border-radius: var(--s-r-sm);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.simple .s-dir.up {
+  background: var(--s-up-soft);
+}
+.simple .s-dir.down {
+  background: var(--s-down-soft);
+}
+.simple .s-pos__gain {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.simple .s-pos__gain b {
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.simple .s-pos__gain span {
+  font-size: 16px;
+  font-weight: 500;
+}
+.simple .s-pos__cost {
+  padding-top: 12px;
+  border-top: 1px solid var(--s-line);
+  color: var(--s-muted);
+  font-size: 14px;
+}
+.simple .s-pos__actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+}
+.simple .s-pos__actions .s-btn {
+  flex: 1;
+}
+
+/* ---- home --------------------------------------------------------------- */
+.simple .s-intro {
+  max-width: 820px;
+  padding: 24px 0 8px;
+}
+.simple .s-intro .s-h1 {
+  font-size: clamp(36px, 2.6vw + 20px, 60px);
+  letter-spacing: -0.035em;
+}
+.simple .s-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 56px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.simple .s-steps li {
+  padding: 24px;
+}
+.simple .s-steps__n {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--s-r-sm);
+  background: var(--s-action);
+  color: var(--s-action-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+.simple .s-steps h2 {
+  margin: 20px 0 6px;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+.simple .s-steps p {
+  color: var(--s-muted);
+}
+.simple .s-account {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  padding-bottom: 32px;
+  border-bottom: 1px solid var(--s-line);
+}
+.simple .s-account__label {
+  color: var(--s-muted);
+  font-weight: 500;
+}
+.simple .s-account__value {
+  margin-top: 4px;
+  font-size: clamp(40px, 3vw + 24px, 64px);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+.simple .s-account__sub {
+  margin-top: 12px;
+  color: var(--s-muted);
+}
+.simple .s-account__sub .up,
+.simple .s-account__sub .down {
+  font-weight: 500;
+}
+.simple .s-account__side {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* ---- explore ------------------------------------------------------------ */
+.simple .s-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 32px 0 24px;
+}
+.simple .s-search {
+  position: relative;
+  flex: 1 1 320px;
+  max-width: 480px;
+}
+.simple .s-search__icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  transform: translateY(-50%);
+  color: var(--s-muted);
+  pointer-events: none;
+}
+.simple .s-search input {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px 0 40px;
+  border: 1px solid var(--s-line-strong);
+  border-radius: var(--s-r-sm);
+  background: var(--s-surface);
+  color: var(--s-ink);
+  font: 400 16px/1 var(--s-font);
+  transition: border-color var(--s-dur) var(--s-ease);
+}
+.simple .s-search input::placeholder {
+  color: var(--s-faint);
+}
+.simple .s-search input:hover {
+  border-color: color-mix(in oklab, var(--s-ink) 30%, transparent);
+}
+.simple .s-search input:focus-visible {
+  outline: 2px solid var(--s-focus);
+  outline-offset: 0;
+  border-color: transparent;
+}
+.simple .s-seg {
+  display: inline-flex;
+  padding: 4px;
+  gap: 4px;
+  border-radius: var(--s-r);
+  background: var(--s-tint);
+}
+.simple .s-seg button {
+  height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--s-r-sm);
+  background: transparent;
+  color: var(--s-muted);
+  font: 500 14px/1 var(--s-font);
+  cursor: pointer;
+  transition: background-color var(--s-dur) var(--s-ease), color var(--s-dur) var(--s-ease);
+}
+.simple .s-seg button:hover {
+  color: var(--s-ink);
+}
+.simple .s-seg button[aria-pressed="true"] {
+  background: var(--s-surface);
+  color: var(--s-ink);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+.simple .s-count {
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+.simple .s-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 32px;
+}
+
+/* ---- market page -------------------------------------------------------- */
+.simple .s-h3 {
+  margin-bottom: 12px;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.simple .s-back {
+  display: inline-flex;
+  gap: 8px;
+  color: var(--s-muted);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color var(--s-dur) var(--s-ease);
+}
+.simple .s-back:hover {
+  color: var(--s-ink);
+}
+.simple .s-market__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  gap: 48px;
+  align-items: start;
+  margin-top: 24px;
+}
+.simple .s-market__main {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+/* the trade box follows the scroll only where it fits on screen */
+@media (min-height: 820px) {
+  .simple .s-market__side {
+    position: sticky;
+    top: calc(var(--s-top-h) + 24px);
+  }
+}
+.simple .s-market__head {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.simple .s-market__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+.simple .s-market__stats {
+  flex: none;
+}
+.simple .s-market__head h1 {
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+.simple .s-market__head .ident-text small {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.simple .s-market__px {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.simple .s-market__px b {
+  font-size: clamp(44px, 3vw + 28px, 64px);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.simple .s-market__px .s-change {
+  font-size: 18px;
+}
+.simple .s-market__facts {
+  color: var(--s-muted);
+}
+.simple .s-chart__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 8px;
+}
+.simple .s-chart__plot {
+  height: 320px;
+}
+.simple .s-seg--sm button {
+  height: 32px;
+  padding: 0 10px;
+}
+.simple .s-orders {
+  padding: 20px;
+}
+.simple .s-orders__title {
+  margin-bottom: 8px;
+  font-size: 16px;
+  font-weight: 500;
+}
+.simple .s-orders ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.simple .s-orders li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--s-line);
+  font-size: 14px;
+}
+.simple .s-orders li b {
+  font-weight: 600;
+}
+
+/* ---- trade box ---------------------------------------------------------- */
+.simple .s-trade {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px;
+}
+.simple .s-trade__title {
+  font-size: 20px;
+  font-weight: 500;
+}
+.simple .s-trade__dir {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.simple .s-trade__dir button {
+  height: 48px;
+  border: 1px solid var(--s-line-strong);
+  border-radius: var(--s-r-sm);
+  background: transparent;
+  color: var(--s-muted);
+  font: 500 16px/1 var(--s-font);
+  cursor: pointer;
+  transition: background-color var(--s-dur) var(--s-ease), color var(--s-dur) var(--s-ease), border-color var(--s-dur) var(--s-ease);
+}
+.simple .s-trade__dir button:hover {
+  color: var(--s-ink);
+  border-color: color-mix(in oklab, var(--s-ink) 30%, transparent);
+}
+.simple .s-trade__dir button.up[aria-pressed="true"] {
+  background: var(--s-up-soft);
+  border-color: var(--s-up);
+  color: var(--s-up);
+}
+.simple .s-trade__dir button.down[aria-pressed="true"] {
+  background: var(--s-down-soft);
+  border-color: var(--s-down);
+  color: var(--s-down);
+}
+.simple .s-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.simple .s-field > label,
+.simple .s-label {
+  font-size: 14px;
+  font-weight: 500;
+}
+.simple .s-money {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 56px;
+  padding: 0 16px;
+  border: 1px solid var(--s-line-strong);
+  border-radius: var(--s-r-sm);
+  background: var(--s-bg);
+  font-size: 24px;
+  font-weight: 500;
+  transition: border-color var(--s-dur) var(--s-ease);
+}
+.simple .s-money:hover {
+  border-color: color-mix(in oklab, var(--s-ink) 30%, transparent);
+}
+.simple .s-money:focus-within {
+  outline: 2px solid var(--s-focus);
+  border-color: transparent;
+}
+.simple .s-money > span {
+  color: var(--s-muted);
+}
+.simple .s-money input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--s-ink);
+  font: 500 24px/1 var(--s-font);
+  letter-spacing: -0.01em;
+  outline: none;
+}
+.simple .s-money input::placeholder {
+  color: var(--s-faint);
+}
+.simple .s-quick,
+.simple .s-steps-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.simple .s-quick button,
+.simple .s-steps-row button {
+  height: 36px;
+  min-width: 52px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--s-r-sm);
+  background: var(--s-tint);
+  color: var(--s-ink);
+  font: 500 14px/1 var(--s-font);
+  cursor: pointer;
+  transition: background-color var(--s-dur) var(--s-ease), color var(--s-dur) var(--s-ease);
+}
+.simple .s-quick button:hover,
+.simple .s-steps-row button:hover {
+  background: var(--s-tint-hover);
+}
+.simple .s-steps-row button {
+  flex: 1;
+}
+.simple .s-steps-row button[aria-pressed="true"] {
+  background: var(--s-ink);
+  color: var(--s-bg);
+}
+.simple .s-note {
+  min-height: 21px;
+  color: var(--s-muted);
+  font-size: 14px;
+}
+.simple .s-note--bad {
+  color: var(--s-down);
+}
+.simple .s-textbtn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--s-ink);
+  font: 500 14px/1.5 var(--s-font);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--s-ink) 35%, transparent);
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: text-decoration-color var(--s-dur) var(--s-ease);
+}
+.simple .s-textbtn:hover {
+  text-decoration-color: currentColor;
+}
+.simple .s-trade__own {
+  align-self: flex-start;
+}
+.simple .s-money__unit {
+  font-size: 18px;
+}
+.simple .s-trade__sum {
+  padding-top: 16px;
+  border-top: 1px solid var(--s-line);
+}
+/* a quote from the desk: the price, and a bar that runs down with its seconds */
+.simple .s-quote {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--s-line);
+  border-radius: var(--s-r);
+  background: var(--s-tint);
+}
+.simple .s-quote__line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 17px;
+}
+.simple .s-quote__line b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.simple .s-quote__line .s-muted {
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.simple .s-quote__timer {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--s-line);
+  overflow: hidden;
+}
+.simple .s-quote__timer i {
+  display: block;
+  height: 100%;
+  background: var(--s-accent);
+  transform-origin: left center;
+  transition: transform 250ms linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .simple .s-quote__timer i {
+    transition: none;
+  }
+}
+
+/* ---- games -------------------------------------------------------------- */
+.simple .s-game {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  min-width: 0;
+}
+.simple .s-game.is-live {
+  border-color: color-mix(in oklab, var(--s-down) 45%, var(--s-line));
+}
+.simple .s-game__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.simple .s-live {
+  color: var(--s-down);
+}
+.simple .s-live::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  vertical-align: 1px;
+}
+.simple .s-game__teams {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.simple .s-game__teams li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.simple .s-game__teams li.is-lost {
+  opacity: 0.6;
+}
+.simple .s-game__team {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  text-decoration: none;
+}
+.simple .s-game__team > span:last-child {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+.simple .s-game__team b {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.simple .s-game__team small {
+  color: var(--s-muted);
+  font-size: 14px;
+}
+.simple .s-game__score,
+.simple .s-game__pct {
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.simple .s-game__odds {
+  display: grid;
+  gap: 8px;
+}
+.simple .s-winbar {
+  display: flex;
+  gap: 2px;
+  height: 6px;
+}
+.simple .s-winbar span {
+  border-radius: 2px;
+}
+/* soccer: the draw sits between the two clubs, in a neutral grey */
+.simple .s-winbar .s-winbar__draw {
+  background: var(--s-line-strong);
+}
+
+/* ---- leaderboard -------------------------------------------------------- */
+.simple .s-leaders {
+  display: flex;
+  flex-direction: column;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.simple .s-leaders li {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1.4fr) minmax(0, 1fr) 96px minmax(0, 1.6fr);
+  align-items: center;
+  gap: 16px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--s-line);
+}
+.simple .s-leaders li:first-child {
+  border-top: 0;
+}
+.simple .s-leaders__cols {
+  color: var(--s-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.simple .s-leaders li.is-you {
+  background: color-mix(in oklab, var(--s-accent) 10%, var(--s-surface));
+}
+.simple .s-leaders__rank {
+  color: var(--s-muted);
+  font-size: 14px;
+}
+.simple .s-leaders__name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.simple .s-leaders__name b {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.simple .s-leaders__name small {
+  padding: 2px 6px;
+  border-radius: var(--s-r-sm);
+  background: var(--s-action);
+  color: var(--s-action-ink);
+  font-size: 12px;
+  font-weight: 500;
+}
+.simple .s-leaders__bal,
+.simple .s-leaders__gain {
+  font-weight: 500;
+}
+.simple .s-leaders__top {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.simple .s-leaders__top a {
+  text-decoration: none;
+}
+.simple .s-leaders__top a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---- dashboard (the League board) --------------------------------------- */
+.simple .s-dash__hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 48px;
+  align-items: center;
+}
+.simple .s-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  color: var(--s-muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+.simple .s-eyebrow i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--s-faint);
+}
+.simple .s-eyebrow i.on {
+  background: var(--s-up);
+}
+.simple .s-dash__title {
+  font-size: clamp(40px, 3vw + 24px, 64px);
+  letter-spacing: -0.04em;
+}
+.simple .s-dash__live {
+  margin-top: 20px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.simple .s-acct {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 24px;
+}
+.simple .s-acct__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.simple .s-acct__label {
+  color: var(--s-muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+.simple .s-acct__value {
+  margin-top: 4px;
+  font-size: 40px;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+.simple .s-acct__pnl {
+  font-weight: 500;
+}
+.simple .s-acct__stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--s-line);
+}
+.simple .s-acct__stats dt {
+  color: var(--s-muted);
+  font-size: 12px;
+}
+.simple .s-acct__stats dd {
+  margin: 2px 0 0;
+  font-weight: 500;
+}
+.simple .s-acct__list {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.simple .s-acct__list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--s-line);
+  text-decoration: none;
+}
+.simple .s-acct__list a:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.simple .s-acct__list span:first-child {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.simple .s-acct__list b {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.simple .s-acct__list small {
+  color: var(--s-muted);
+  font-size: 14px;
+}
+.simple .s-acct__list span:last-child {
+  flex: none;
+  font-weight: 500;
+}
+.simple .s-acct__none {
+  margin-top: 12px;
+}
+.simple .s-acct__steps {
+  display: grid;
+  gap: 16px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.simple .s-acct__steps li {
+  display: flex;
+  gap: 14px;
+}
+.simple .s-acct__steps .s-steps__n {
+  flex: none;
+}
+.simple .s-acct__steps li > span:last-child {
+  display: flex;
+  flex-direction: column;
+}
+.simple .s-acct__steps b {
+  font-weight: 500;
+}
+.simple .s-acct__steps small {
+  color: var(--s-muted);
+  font-size: 14px;
+}
+.simple .s-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 48px;
+  border-top: 1px solid var(--s-line);
+  border-bottom: 1px solid var(--s-line);
+}
+.simple .s-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 20px 20px 20px 0;
+  min-width: 0;
+}
+.simple .s-stat + .s-stat {
+  padding-left: 20px;
+  border-left: 1px solid var(--s-line);
+}
+.simple .s-stat > span {
+  color: var(--s-muted);
+  font-size: 14px;
+}
+.simple .s-stat b {
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.simple .s-stat small {
+  color: var(--s-muted);
+  font-size: 14px;
+}
+.simple .s-stat small .s-change {
+  font-size: 14px;
+}
+.simple .s-section__note {
+  margin: -12px 0 16px;
+  font-size: 14px;
+}
+.simple .s-gtiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.simple .s-gtile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 16px;
+  min-width: 0;
+}
+.simple .s-gtile.is-live {
+  border-color: color-mix(in oklab, var(--s-down) 45%, var(--s-line));
+}
+.simple .s-gtile__when {
+  color: var(--s-muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+.simple .s-gtile__when.s-live {
+  color: var(--s-down);
+}
+.simple .s-gtile__team {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+.simple .s-gtile__team {
+  min-width: 0;
+}
+.simple .s-gtile__team b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+/* only the percentage (the row's last child) goes right; the team badge is a span too */
+.simple .s-gtile__team > span:last-child {
+  flex: none;
+  margin-left: auto;
+  font-weight: 500;
+}
+.simple .s-board {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+}
+.simple .s-board__tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--s-line);
+  border-radius: var(--s-r);
+  text-decoration: none;
+  transition: transform var(--s-dur) var(--s-ease), border-color var(--s-dur) var(--s-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .simple .s-board__tile:hover {
+    transform: translateY(-2px);
+    border-color: var(--s-line-strong);
+  }
+}
+.simple .s-board__abbr {
+  color: var(--s-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.simple .s-board__tile b {
+  font-size: 16px;
+  font-weight: 500;
+}
+.simple .s-board__tile small {
+  font-size: 12px;
+  font-weight: 500;
+}
+.simple .s-movers-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.simple .s-movers {
+  padding: 20px;
+  min-width: 0;
+}
+.simple .s-movers h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 500;
+}
+.simple .s-movers ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.simple .s-movers a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--s-line);
+  text-decoration: none;
+}
+.simple .s-movers li:first-child a {
+  border-top: 0;
+}
+.simple .s-movers a:hover .ident-text b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.simple .s-movers__metric {
+  flex: none;
+}
+@media (max-width: 1100px) {
+  .simple .s-board {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .simple .s-gtiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .simple .s-movers-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 900px) {
+  .simple .s-dash__hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .simple .s-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .simple .s-stat:nth-child(3) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .simple .s-stat:nth-child(n + 3) {
+    border-top: 1px solid var(--s-line);
+  }
+  .simple .s-board {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 480px) {
+  .simple .s-gtiles {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+  }
+  .simple .s-gtile {
+    padding: 12px;
+  }
+  .simple .s-board__tile {
+    padding: 10px 8px;
+  }
+  .simple .s-board__tile b {
+    font-size: 14px;
+  }
+  .simple .s-stat b {
+    font-size: 22px;
+  }
+}
+
+/* ---- trade page: the market list, the facts, the roster -------------------- */
+.simple .s-page--wide {
+  max-width: 1440px;
+}
+.simple .s-trade-switch {
+  display: none;
+  margin-bottom: 16px;
+}
+.simple .s-trade-drawer {
+  margin-bottom: 24px;
+}
+.simple .s-trade-drawer .s-mlist__rows {
+  max-height: 360px;
+}
+.simple .s-trade-grid {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr) 380px;
+  gap: 32px;
+  align-items: start;
+}
+.simple .s-trade-grid__list {
+  position: sticky;
+  top: calc(var(--s-top-h) + 24px);
+}
+.simple .s-trade-grid__list .s-mlist__rows {
+  max-height: calc(100vh - var(--s-top-h) - 200px);
+}
+.simple .s-mlist {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+}
+.simple .s-mlist__tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.simple .s-mlist__search {
+  flex: none;
+  max-width: none;
+}
+.simple .s-mlist__search input {
+  height: 40px;
+  font-size: 14px;
+}
+.simple .s-mlist__rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.simple .s-mlist__rows a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: var(--s-r-sm);
+  text-decoration: none;
+  transition: background-color var(--s-dur) var(--s-ease);
+}
+.simple .s-mlist__rows a:hover {
+  background: var(--s-tint);
+}
+.simple .s-mlist__rows a[aria-current="page"] {
+  background: var(--s-tint-hover);
+}
+.simple .s-mlist__name {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+.simple .s-mlist__name b {
+  font-size: 14px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.simple .s-mlist__name small,
+.simple .s-mlist__px small {
+  color: var(--s-muted);
+  font-size: 12px;
+}
+.simple .s-mlist__px {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.3;
+}
+.simple .s-mlist__px b {
+  font-size: 14px;
+  font-weight: 500;
+}
+.simple .s-mlist__px small.up {
+  color: var(--s-up);
+}
+.simple .s-mlist__px small.down {
+  color: var(--s-down);
+}
+.simple .s-mlist__none {
+  padding: 12px 8px;
+  font-size: 14px;
+}
+.simple .s-factgrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  border-top: 1px solid var(--s-line);
+}
+.simple .s-factgrid > div {
+  padding: 14px 16px 14px 0;
+  border-bottom: 1px solid var(--s-line);
+  min-width: 0;
+}
+.simple .s-factgrid dt {
+  color: var(--s-muted);
+  font-size: 14px;
+}
+.simple .s-factgrid dd {
+  margin: 2px 0 0;
+  font-weight: 500;
+}
+.simple .s-factgrid dd.s-factgrid__note {
+  color: var(--s-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.simple .s-club {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+}
+.simple .s-club > span:nth-child(2) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.simple .s-club small {
+  color: var(--s-muted);
+  font-size: 12px;
+}
+.simple .s-club b {
+  font-weight: 500;
+}
+.simple .s-club__px {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.simple .s-roster ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+}
+.simple .s-roster a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: var(--s-r-sm);
+  text-decoration: none;
+  transition: background-color var(--s-dur) var(--s-ease);
+}
+.simple .s-roster a:hover {
+  background: var(--s-tint);
+}
+.simple .s-roster__name {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+.simple .s-roster__name b {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.simple .s-roster__name small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--s-muted);
+  font-size: 14px;
+}
+.simple .s-roster__px {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.3;
+}
+.simple .s-roster__px b {
+  font-weight: 500;
+}
+.simple .s-roster__px small {
+  font-size: 12px;
+}
+@media (max-width: 1359px) {
+  .simple .s-trade-grid {
+    grid-template-columns: minmax(0, 1fr) 380px;
+  }
+  .simple .s-trade-grid__list {
+    display: none;
+  }
+  .simple .s-trade-switch {
+    display: inline-flex;
+  }
+}
+@media (max-width: 900px) {
+  .simple .s-trade-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .simple .s-factgrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .simple .s-roster ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---- portfolio ---------------------------------------------------------- */
+.simple .s-pf-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.simple .s-pf-head__value {
+  margin-top: 16px;
+  font-size: clamp(40px, 3vw + 24px, 64px);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+.simple .s-pf-head__pnl {
+  margin-top: 8px;
+  font-weight: 500;
+}
+.simple .s-pf-orders + .s-pf-orders {
+  margin-top: 16px;
+}
+.simple .s-pf-orders__name {
+  display: inline-block;
+  margin-bottom: 8px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.simple .s-pf-orders__name:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.simple .s-activity {
+  margin: 0;
+  padding: 4px 20px;
+  list-style: none;
+}
+.simple .s-activity li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--s-line);
+}
+.simple .s-activity li:first-child {
+  border-top: 0;
+}
+.simple .s-activity li > span:first-child {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.simple .s-activity b {
+  font-weight: 500;
+}
+.simple .s-activity small {
+  color: var(--s-muted);
+  font-size: 12px;
+}
+.simple .s-activity__amt {
+  flex: none;
+  font-weight: 500;
+}
+
+/* ---- list filters (Players, Franchises) ---------------------------------- */
+.simple .s-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--s-line-strong);
+  border-radius: var(--s-r-sm);
+  background: var(--s-surface);
+  color: var(--s-ink);
+  font: 500 14px/1 var(--s-font);
+  cursor: pointer;
+  transition: border-color var(--s-dur) var(--s-ease);
+}
+.simple .s-toggle:hover {
+  border-color: color-mix(in oklab, var(--s-ink) 30%, transparent);
+}
+.simple .s-switch__track i {
+  transition: transform var(--s-dur) var(--s-ease), background-color var(--s-dur) var(--s-ease);
+}
+.simple .s-toggle[aria-pressed="true"] {
+  border-color: var(--s-accent);
+}
+.simple .s-toggle[aria-pressed="true"] .s-switch__track {
+  background: var(--s-accent);
+}
+.simple .s-toggle[aria-pressed="true"] .s-switch__track i {
+  transform: translateX(12px);
+  background: var(--s-surface);
+}
+.simple .s-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: -8px 0 24px;
+}
+.simple .s-chips button {
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--s-line-strong);
+  border-radius: var(--s-r-sm);
+  background: transparent;
+  color: var(--s-muted);
+  font: 500 14px/1 var(--s-font);
+  cursor: pointer;
+  transition: background-color var(--s-dur) var(--s-ease), color var(--s-dur) var(--s-ease), border-color var(--s-dur) var(--s-ease);
+}
+.simple .s-chips button:hover {
+  color: var(--s-ink);
+  border-color: color-mix(in oklab, var(--s-ink) 30%, transparent);
+}
+.simple .s-chips button[aria-pressed="true"] {
+  background: var(--s-ink);
+  border-color: var(--s-ink);
+  color: var(--s-bg);
+}
+.simple .s-mcard .ident-text small .pill {
+  margin-left: 4px;
+}
+
+/* the team link and the roster, under the trade area */
+.simple .s-trade-more {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 48px;
+}
+/* phones and tablets: 16px fields, so iPhones don't zoom the page when one gets focus */
+@media (pointer: coarse), (max-width: 960px) {
+  .simple input,
+  .simple select,
+  .simple .s-mlist__search input {
+    font-size: 16px;
+  }
+}
+
+/* ---- phones ------------------------------------------------------------- */
+@media (max-width: 900px) {
+  .simple .s-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .simple .s-market__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .simple .s-market__side {
+    position: static;
+  }
+  .simple .s-chart__plot {
+    height: 240px;
+  }
+}
+@media (max-width: 760px) {
+  .simple {
+    --s-gutter: 16px;
+    --s-top-h: 56px;
+  }
+  .simple .s-top__in {
+    gap: 12px;
+  }
+  .simple .s-brand span {
+    font-size: 18px;
+  }
+  .simple .s-top__right {
+    gap: 8px;
+  }
+  .simple .s-balance {
+    padding-left: 8px;
+  }
+  .simple .s-balance small {
+    display: none;
+  }
+  .simple .s-page {
+    padding-top: 28px;
+  }
+}
+/* tablets: the brand mark alone and Pro's short menu labels */
+@media (min-width: 961px) and (max-width: 1180px) {
+  .simple .s-brand span,
+  .simple .s-nav__full {
+    display: none;
+  }
+  .simple .s-nav__short {
+    display: inline;
+  }
+  .simple .s-nav {
+    gap: 20px;
+  }
+}
+/* phones and small tablets: the seven menus move to a bottom bar, as in Pro */
+@media (max-width: 960px) {
+  .simple .s-nav {
+    display: none;
+  }
+  .simple .s-page {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+  .simple .s-tabs {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--s-bg);
+    border-top: 1px solid var(--s-line);
+  }
+  .simple .s-tabs a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 60px;
+    color: var(--s-muted);
+    font-size: 12px;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .simple .s-tabs a[aria-current="page"] {
+    color: var(--s-ink);
+  }
+  .simple .s-tabs__icon {
+    width: 20px;
+    height: 20px;
+  }
+  .simple .s-tabs a span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 760px) {
+  .simple .s-leaders li {
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    grid-template-areas: "rank name gain" ". bal bal" ". top top";
+    row-gap: 2px;
+    padding: 14px 16px;
+  }
+  .simple .s-leaders__cols {
+    display: none !important;
+  }
+  .simple .s-leaders li:nth-child(2) {
+    border-top: 0;
+  }
+  .simple .s-leaders__rank { grid-area: rank; }
+  .simple .s-leaders__name { grid-area: name; }
+  .simple .s-leaders__gain { grid-area: gain; }
+  .simple .s-leaders__bal { grid-area: bal; color: var(--s-muted); font-size: 14px; font-weight: 400; }
+  .simple .s-leaders__top { grid-area: top; }
+}
+@media (max-width: 420px) {
+  .simple .s-top .s-brand span {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .simple *,
+  .simple *::before,
+  .simple *::after {
+    transition-duration: 0ms !important;
+    animation: none !important;
+  }
+  .simple :is(.s-btn, .s-switch, .s-icon-btn, .s-card--link):is(:hover, :active) {
+    transform: none !important;
+  }
+}
+
+/* ---- game page: one game's prediction markets ----------------------------- */
+.simple .s-gp {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.simple .s-gp > .s-back {
+  align-self: flex-start;
+}
+.simple .s-match {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-areas: "away mid home";
+  align-items: center;
+  gap: 16px;
+  padding: 24px;
+}
+.simple .s-match.is-live {
+  border-color: color-mix(in oklab, var(--s-down) 45%, var(--s-line));
+}
+.simple .s-match__team {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  min-width: 0;
+  text-align: center;
+}
+.simple .s-match__team.is-away {
+  grid-area: away;
+}
+.simple .s-match__team.is-home {
+  grid-area: home;
+}
+.simple .s-match__team b {
+  font-size: 18px;
+  font-weight: 500;
+}
+.simple .s-match__team small,
+.simple .s-match__mid small {
+  color: var(--s-muted);
+  font-size: 14px;
+}
+.simple .s-match__score {
+  font-size: 40px;
+  font-weight: 500;
+  line-height: 1.1;
+}
+.simple .s-match__mid {
+  grid-area: mid;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  text-align: center;
+}
+.simple .s-match__mid b {
+  font-size: 16px;
+  font-weight: 500;
+}
+.simple .s-venue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+.simple .s-venue p {
+  margin: 0;
+  font-size: 14px;
+}
+.simple .s-venue__out {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.simple .s-gp__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 32px;
+  align-items: start;
+}
+.simple .s-gp__main {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  min-width: 0;
+}
+.simple .s-gp__side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.simple .s-odds {
+  display: grid;
+  gap: 20px;
+  padding: 24px;
+}
+.simple .s-odds__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.simple .s-odds__head h2 {
+  margin: 0;
+}
+.simple .s-odds__sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.simple .s-odds__side {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  min-width: 0;
+}
+.simple .s-odds__side:last-child {
+  justify-items: end;
+  text-align: right;
+}
+/* soccer: home, draw, away — the draw is last in the markup and shown in the middle */
+.simple .s-odds__sides--three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.simple .s-odds__sides--three .s-odds__side:nth-child(2) {
+  justify-items: end;
+  text-align: right;
+}
+.simple .s-odds__sides--three .s-odds__side--draw {
+  justify-items: center;
+  text-align: center;
+}
+.simple .s-odds__side--draw .s-odds__team {
+  min-height: 36px;
+  color: var(--s-muted);
+}
+.simple .s-odds__team {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
+}
+.simple .s-odds__side b {
+  font-size: 36px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.simple .s-odds__side small {
+  color: var(--s-muted);
+  font-size: 14px;
+}
+.simple .s-odds__chart {
+  display: grid;
+  gap: 8px;
+}
+.simple .s-odds__plot {
+  height: 240px;
+}
+.simple .s-odds__none {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 8px 0;
+}
+.simple .s-odds__none h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+.simple .s-odds__none p {
+  margin: 0;
+}
+.simple .s-gp__note {
+  margin: -4px 0 16px;
+  font-size: 14px;
+}
+/* both teams share three rows (franchise, players, "see all"): the boxes line up and match */
+.simple .s-gp__teams {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto auto auto;
+  column-gap: 16px;
+  row-gap: 12px;
+}
+.simple .s-gp__team {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  min-width: 0;
+}
+.simple .s-gp__team > .s-roster {
+  display: grid;
+}
+.simple .s-roster--one ul {
+  grid-template-columns: minmax(0, 1fr);
+}
+.simple .s-gp__all {
+  justify-self: start;
+  align-self: start;
+}
+.simple .s-lines {
+  display: grid;
+  gap: 6px;
+  padding: 20px;
+}
+.simple .s-lines__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+}
+.simple .s-lines .s-meta {
+  margin: 0;
+}
+.simple .s-lines ul {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.simple .s-lines li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 64px 44px;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+}
+.simple .s-lines__bar {
+  height: 6px;
+  border-radius: 2px;
+  background: var(--s-tint);
+  overflow: hidden;
+}
+.simple .s-lines__bar i {
+  display: block;
+  height: 100%;
+  background: var(--s-accent);
+}
+.simple .s-lines li b {
+  font-weight: 500;
+  text-align: right;
+}
+.simple .s-lines__none {
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+@media (max-width: 1100px) {
+  .simple .s-gp__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .simple .s-gp__teams {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* stacked, the two franchise cards no longer share a row: room for a two-line name keeps them alike */
+  .simple .s-gp__team > .s-club {
+    min-height: 100px;
+  }
+  .simple .s-venue__out {
+    margin-left: 0;
+  }
+}
+@media (max-width: 600px) {
+  .simple .s-match {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: "mid mid" "away home";
+    padding: 20px 16px;
+  }
+  .simple .s-match__team b {
+    font-size: 16px;
+  }
+  .simple .s-odds {
+    padding: 20px 16px;
+  }
+  .simple .s-odds__side b {
+    font-size: 30px;
+  }
+}
+
+/* ---- league sidebar: Pro football / College football, names only --------- */
+.simple {
+  --s-side-w: 220px;
+}
+.simple .s-side {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 50;
+  width: var(--s-side-w);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 0 12px 24px;
+  background: var(--s-bg);
+  border-right: 1px solid var(--s-line);
+  overflow-y: auto;
+}
+.simple .s-side__brand {
+  flex: none;
+  height: var(--s-top-h);
+  padding: 0 10px;
+}
+.simple .s-side__list {
+  display: grid;
+  gap: 4px;
+}
+.simple .s-side__list a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--s-r-sm);
+  color: var(--s-muted);
+  font-size: 16px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color var(--s-dur) var(--s-ease), color var(--s-dur) var(--s-ease);
+}
+.simple .s-side__list a:hover {
+  background: var(--s-tint);
+  color: var(--s-ink);
+}
+.simple .s-side__list a[aria-current="true"] {
+  background: var(--s-tint);
+  color: var(--s-ink);
+}
+.simple .s-side__list a[aria-current="true"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--s-accent);
+}
+.simple .s-side__short,
+.simple .s-league-btn__short,
+.simple .s-side__scrim {
+  display: none;
+}
+.simple .s-league-btn {
+  display: none;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--s-line);
+  border-radius: var(--s-r-sm);
+  background: var(--s-surface);
+  color: var(--s-ink);
+  font: 500 14px/1 var(--s-font);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color var(--s-dur) var(--s-ease);
+}
+.simple .s-league-btn:hover {
+  border-color: var(--s-line-strong);
+}
+/* desktops: the sidebar sits beside the page and carries the logo */
+@media (min-width: 961px) {
+  .simple {
+    padding-left: var(--s-side-w);
+  }
+  .simple .s-top .s-brand {
+    display: none;
+  }
+}
+/* small laptops: a narrow sidebar with the short names, so the menus keep their room */
+@media (min-width: 961px) and (max-width: 1180px) {
+  .simple {
+    --s-side-w: 96px;
+  }
+  .simple .s-side {
+    padding: 0 8px 24px;
+  }
+  .simple .s-side__brand {
+    justify-content: center;
+    padding: 0;
+  }
+  .simple .s-side__brand span,
+  .simple .s-side__full {
+    display: none;
+  }
+  .simple .s-side__short {
+    display: inline;
+  }
+  .simple .s-side__list a {
+    justify-content: center;
+    padding: 0 6px;
+    font-size: 14px;
+  }
+}
+/* tablets and phones: the sidebar slides in from the league button */
+@media (max-width: 960px) {
+  .simple {
+    --s-side-w: 264px;
+  }
+  .simple .s-side {
+    visibility: hidden;
+    transform: translateX(-100%);
+    transition: transform var(--s-dur) var(--s-ease), visibility 0s linear var(--s-dur);
+  }
+  .simple .s-side.is-open {
+    visibility: visible;
+    transform: none;
+    transition: transform var(--s-dur) var(--s-ease);
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.4);
+  }
+  .simple .s-side__scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 49;
+    background: rgba(0, 0, 0, 0.5);
+  }
+  .simple .s-league-btn {
+    display: inline-flex;
+  }
+}
+/* phones: the short name, in the logo mark's place */
+@media (max-width: 760px) {
+  .simple .s-top .s-brand,
+  .simple .s-league-btn__full {
+    display: none;
+  }
+  .simple .s-league-btn__short {
+    display: inline;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .simple .s-side,
+  .simple .s-side.is-open {
+    transition: none;
+  }
+}
+
+/* a college holding, beside pro ones (portfolio, leaderboard, account card) */
+.simple .s-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  margin-left: 8px;
+  padding: 0 6px;
+  border: 1px solid var(--s-line-strong);
+  border-radius: var(--s-r-sm);
+  color: var(--s-muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.simple .s-pos__head .s-tag {
+  margin-left: auto;
+}
+
+/* ---- themed dropdown, simple view (components/Dropdown.tsx) -------------- */
+.simple .s-filters .dd {
+  flex: 0 1 auto;
+}
+.simple .dd__btn {
+  height: 44px;
+  gap: 10px;
+  padding: 0 12px 0 14px;
+  border-color: var(--s-line-strong);
+  border-radius: var(--s-r-sm);
+  background: var(--s-surface);
+  color: var(--s-ink);
+  font: 500 14px/1 var(--s-font);
+  transition: border-color var(--s-dur) var(--s-ease);
+}
+.simple .dd__btn:hover {
+  border-color: color-mix(in oklab, var(--s-ink) 30%, transparent);
+}
+.simple .dd__btn:focus-visible {
+  outline: 2px solid var(--s-focus);
+  outline-offset: 0;
+  border-color: transparent;
+}
+.simple .dd.is-open .dd__btn {
+  border-color: var(--s-focus);
+}
+.simple .dd__label,
+.simple .dd__chev {
+  color: var(--s-muted);
+}
+.simple .dd__chev {
+  transition: transform var(--s-dur) var(--s-ease);
+}
+.simple .dd__menu {
+  background: var(--s-surface);
+  color: var(--s-ink);
+  border-color: var(--s-line-strong);
+  border-radius: var(--s-r);
+  font-family: var(--s-font);
+  scrollbar-color: var(--s-line-strong) transparent;
+  animation-timing-function: var(--s-ease);
+}
+.simple .dd__opt {
+  border-radius: var(--s-r-sm);
+  font-size: 14px;
+}
+.simple .dd__opt.is-active {
+  background: var(--s-tint);
+}
+.simple .dd__opt--sep::after {
+  background: var(--s-line);
+}
+.simple .dd__check {
+  color: var(--s-accent);
+}
+@media (pointer: coarse), (max-width: 960px) {
+  .simple .dd__btn,
+  .simple .dd__opt {
+    font-size: 16px;
+  }
+}
+
+/* small phones: "College ▾" is wider than "Pro ▾", so the top bar tightens its gaps and
+   button padding to stay inside 375px without the page scrolling sideways */
+@media (max-width: 420px) {
+  .simple .s-top__in {
+    gap: 8px;
+  }
+  .simple .s-top__right {
+    gap: 6px;
+  }
+  .simple .s-league-btn {
+    gap: 4px;
+    padding: 0 10px;
+  }
+  .simple .s-top__right .s-switch {
+    padding: 0 8px;
+  }
+  .simple .s-top__right .s-btn--sm {
+    padding: 0 10px;
+  }
+}
+
+/* soccer: the home club on the left */
+.simple .s-match.s-match--home-first {
+  grid-template-areas: "home mid away";
+}
+@media (max-width: 600px) {
+  .simple .s-match.s-match--home-first {
+    grid-template-areas: "mid mid" "home away";
+  }
+}

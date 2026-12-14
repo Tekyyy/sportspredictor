@@ -1,0 +1,1242 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Franchise trading API",
+    "version": "1.0.0",
+    "summary": "Perpetual futures on pro football franchises and players, college football players, and La Liga clubs and players.",
+    "description": "Public market data needs no key. Account and trading calls are signed: send FR-API-KEY, FR-API-TIMESTAMP (milliseconds since 1970) and FR-API-SIGNATURE = hex(HMAC-SHA256(secret, timestamp + METHOD + path?query + body)). Prices and sizes are decimal strings. Errors are {\"error\": {\"code\", \"message\"}}. Rate limits: 20 requests a second per key (bursts of 40), 10 a second per address without a key (bursts of 30); a 429 carries Retry-After. Most player markets trade by request for quote (venue \"rfq\"): ask POST /v1/rfq for a firm two-way price, then take it with POST /v1/rfq/{id}/accept; market and IOC/FOK orders there trade at the desk's price at once. Teams, clubs and busy players trade on an order book (venue \"book\"). The full guide is at /developers/."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Market data",
+      "description": "Public, no key."
+    },
+    {
+      "name": "Account",
+      "description": "Signed; a read-only key is enough."
+    },
+    {
+      "name": "Trading",
+      "description": "Signed with a key that can trade."
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "ApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "FR-API-KEY",
+        "description": "The key id (fk_…)."
+      },
+      "Timestamp": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "FR-API-TIMESTAMP",
+        "description": "Milliseconds since 1970, within 10 seconds of GET /v1/time."
+      },
+      "Signature": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "FR-API-SIGNATURE",
+        "description": "hex(HMAC-SHA256(secret, timestamp + METHOD + path?query + body))."
+      }
+    },
+    "parameters": {
+      "Symbol": {
+        "name": "symbol",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "description": "A market symbol, e.g. KC (a franchise), MAHOMES (a player), RMA (a club). Case doesn't matter."
+      },
+      "Limit": {
+        "name": "limit",
+        "in": "query",
+        "schema": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "Market": {
+        "name": "market",
+        "in": "query",
+        "schema": {
+          "type": "string"
+        },
+        "description": "Only this market."
+      }
+    },
+    "schemas": {
+      "Decimal": {
+        "type": "string",
+        "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+        "examples": [
+          "9.215"
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "bad_request",
+                  "not_found",
+                  "rejected",
+                  "missing_signature",
+                  "bad_timestamp",
+                  "timestamp_out_of_window",
+                  "unknown_key",
+                  "invalid_signature",
+                  "read_only_key",
+                  "rate_limited",
+                  "rfq_market",
+                  "book_market",
+                  "quote_expired",
+                  "quote_void"
+                ]
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "Market": {
+        "type": "object",
+        "description": "One market's summary.",
+        "properties": {
+          "symbol": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "team",
+              "player"
+            ]
+          },
+          "league": {
+            "type": "string",
+            "enum": [
+              "pro",
+              "college",
+              "spain"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "team": {
+            "type": "string"
+          },
+          "pos": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mark": {
+            "type": "number",
+            "description": "Mark price: $B for a team or club, $M for a player."
+          },
+          "index": {
+            "type": "number",
+            "description": "Oracle (book EMA blended with the fair value)."
+          },
+          "anchor": {
+            "type": "number",
+            "description": "The model's fair value."
+          },
+          "bid": {
+            "$ref": "#/components/schemas/Decimal",
+            "description": "Best bid; in an RFQ market, the desk's standing bid for an impact-sized trade."
+          },
+          "ask": {
+            "$ref": "#/components/schemas/Decimal",
+            "description": "Best ask; in an RFQ market, the desk's standing ask."
+          },
+          "change24h": {
+            "type": "number"
+          },
+          "volume24h": {
+            "type": "number",
+            "description": "USD notional, 24 hours."
+          },
+          "openInterestUsd": {
+            "type": "number"
+          },
+          "maxLeverage": {
+            "type": "integer"
+          },
+          "maintRate": {
+            "type": "number"
+          },
+          "mult": {
+            "$ref": "#/components/schemas/Decimal",
+            "description": "USD per contract per 1.0 of price: 10 for teams and clubs (a franchise at 9.3 is $93 a contract), 1 for players."
+          },
+          "tick": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "priceDp": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "description": "Active, Questionable, Doubtful, Out, Injured Reserve or Suspended."
+          },
+          "gameWindow": {
+            "type": "boolean"
+          },
+          "delisted": {
+            "type": "boolean"
+          },
+          "funding": {
+            "type": "object",
+            "properties": {
+              "predicted": {
+                "type": "number"
+              },
+              "intervalSecs": {
+                "type": "integer"
+              },
+              "nextTs": {
+                "type": "integer"
+              }
+            }
+          },
+          "venue": {
+            "type": "string",
+            "enum": [
+              "book",
+              "rfq"
+            ],
+            "description": "How the market trades: on the order book, or by quote from the desk (RFQ). Players move to the book once real traders give them enough volume."
+          }
+        }
+      },
+      "Level": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          {
+            "$ref": "#/components/schemas/Decimal"
+          }
+        ],
+        "description": "[price, contracts]"
+      },
+      "OrderRequest": {
+        "type": "object",
+        "required": [
+          "market",
+          "side",
+          "qty"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "market": {
+            "type": "string"
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "buy",
+              "sell"
+            ]
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "limit",
+              "market"
+            ],
+            "default": "limit"
+          },
+          "qty": {
+            "$ref": "#/components/schemas/Decimal",
+            "description": "Whole contracts."
+          },
+          "price": {
+            "$ref": "#/components/schemas/Decimal",
+            "description": "Required for limit orders; a multiple of the market's tick."
+          },
+          "tif": {
+            "type": "string",
+            "enum": [
+              "gtc",
+              "ioc",
+              "fok"
+            ],
+            "description": "gtc for limit orders, ioc for market orders by default."
+          },
+          "postOnly": {
+            "type": "boolean",
+            "default": false
+          },
+          "reduceOnly": {
+            "type": "boolean",
+            "default": false
+          },
+          "clientOrderId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "description": "Your id. Sending it again within a day returns the first answer (duplicate: true) and places nothing."
+          }
+        }
+      },
+      "Order": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "clientOrderId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "market": {
+            "type": "string"
+          },
+          "side": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "limit",
+              "market",
+              "rfq"
+            ],
+            "description": "rfq for an order that took a desk quote"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "filled",
+              "partial",
+              "resting",
+              "cancelled"
+            ]
+          },
+          "filled": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "avgPrice": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Decimal"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "remaining": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "ts": {
+            "type": "integer"
+          }
+        }
+      },
+      "Quote": {
+        "type": "object",
+        "description": "A firm two-way price from the desk for qty contracts, good until expiresMs. A side the desk has no room for is null; maxBuyQty and maxSellQty say how much it can do.",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "market": {
+            "type": "string"
+          },
+          "qty": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "bid": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Decimal"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What you get selling qty."
+          },
+          "ask": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Decimal"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What you pay buying qty."
+          },
+          "maxBuyQty": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "maxSellQty": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "mark": {
+            "type": "number"
+          },
+          "createdMs": {
+            "type": "integer"
+          },
+          "expiresMs": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "responses": {
+      "Error": {
+        "description": "An error.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/v1/time": {
+      "get": {
+        "tags": [
+          "Market data"
+        ],
+        "summary": "Server time",
+        "responses": {
+          "200": {
+            "description": "Milliseconds since 1970.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "serverTime": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/markets": {
+      "get": {
+        "tags": [
+          "Market data"
+        ],
+        "summary": "Every open market",
+        "parameters": [
+          {
+            "name": "league",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pro",
+                "college",
+                "spain"
+              ]
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "team",
+                "player"
+              ]
+            }
+          },
+          {
+            "name": "includeClosed",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Markets.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ts": {
+                      "type": "integer"
+                    },
+                    "count": {
+                      "type": "integer"
+                    },
+                    "markets": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Market"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/markets/{symbol}": {
+      "get": {
+        "tags": [
+          "Market data"
+        ],
+        "summary": "One market",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Symbol"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The market.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Market"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/markets/{symbol}/book": {
+      "get": {
+        "tags": [
+          "Market data"
+        ],
+        "summary": "Order book",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Symbol"
+          },
+          {
+            "name": "depth",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Bids high to low, asks low to high. An RFQ market has no levels; deskQuote carries the desk's price.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "market": {
+                      "type": "string"
+                    },
+                    "ts": {
+                      "type": "integer"
+                    },
+                    "mark": {
+                      "type": "number"
+                    },
+                    "index": {
+                      "type": "number"
+                    },
+                    "fairValue": {
+                      "type": "number"
+                    },
+                    "bids": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Level"
+                      }
+                    },
+                    "asks": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Level"
+                      }
+                    },
+                    "venue": {
+                      "type": "string",
+                      "enum": [
+                        "book",
+                        "rfq"
+                      ]
+                    },
+                    "deskQuote": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "description": "RFQ markets: the desk's standing price for an impact-sized trade (the book levels are empty).",
+                      "properties": {
+                        "bid": {
+                          "type": "number"
+                        },
+                        "ask": {
+                          "type": "number"
+                        },
+                        "depthUsd": {
+                          "type": "number",
+                          "description": "How much the desk can do on its smaller side (USD)."
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/markets/{symbol}/trades": {
+      "get": {
+        "tags": [
+          "Market data"
+        ],
+        "summary": "Recent trades, newest first",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Symbol"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trades."
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/markets/{symbol}/candles": {
+      "get": {
+        "tags": [
+          "Market data"
+        ],
+        "summary": "Candles",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Symbol"
+          },
+          {
+            "name": "tf",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 60
+            },
+            "description": "Seconds: minute candles cover the last day, hourly ones 30 days, daily ones a year."
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Oldest first: ts, open, high, low, close, index, volume."
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/markets/{symbol}/funding": {
+      "get": {
+        "tags": [
+          "Market data"
+        ],
+        "summary": "Funding: the predicted rate and past settlements",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Symbol"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Funding."
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/account": {
+      "get": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Balance, equity and margin",
+        "security": [
+          {
+            "ApiKey": [],
+            "Timestamp": [],
+            "Signature": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The account."
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/positions": {
+      "get": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Open positions",
+        "security": [
+          {
+            "ApiKey": [],
+            "Timestamp": [],
+            "Signature": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Positions with entry, mark, unrealised PnL, liquidation price and funding."
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/positions/{symbol}/close": {
+      "post": {
+        "tags": [
+          "Trading"
+        ],
+        "summary": "Close a position at market",
+        "description": "A reduce-only market order for the whole position. Send no body; sign an empty one.",
+        "security": [
+          {
+            "ApiKey": [],
+            "Timestamp": [],
+            "Signature": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Symbol"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The closing order."
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/orders": {
+      "get": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Open orders",
+        "security": [
+          {
+            "ApiKey": [],
+            "Timestamp": [],
+            "Signature": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Market"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resting orders."
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Trading"
+        ],
+        "summary": "Place an order",
+        "security": [
+          {
+            "ApiKey": [],
+            "Timestamp": [],
+            "Signature": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The order as the matching engine left it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "order": {
+                      "$ref": "#/components/schemas/Order"
+                    },
+                    "duplicate": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "description": "In an RFQ market, market and IOC/FOK orders trade at the desk's price at once (as much as it has room for); a resting (GTC) or post-only order is refused with 422 rfq_market."
+      },
+      "delete": {
+        "tags": [
+          "Trading"
+        ],
+        "summary": "Cancel orders",
+        "description": "With clientOrderId, that one order; with market, every order there; with neither, every order.",
+        "security": [
+          {
+            "ApiKey": [],
+            "Timestamp": [],
+            "Signature": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Market"
+          },
+          {
+            "name": "clientOrderId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What was cancelled."
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/orders/{id}": {
+      "delete": {
+        "tags": [
+          "Trading"
+        ],
+        "summary": "Cancel one order",
+        "security": [
+          {
+            "ApiKey": [],
+            "Timestamp": [],
+            "Signature": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cancelled."
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/fills": {
+      "get": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Your fills, newest first",
+        "security": [
+          {
+            "ApiKey": [],
+            "Timestamp": [],
+            "Signature": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Market"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Fills with price, qty, fee, realised PnL and role (maker or taker)."
+          }
+        }
+      }
+    },
+    "/v1/funding-payments": {
+      "get": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Funding you paid or received",
+        "security": [
+          {
+            "ApiKey": [],
+            "Timestamp": [],
+            "Signature": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Market"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Payments."
+          }
+        }
+      }
+    },
+    "/v1/leverage": {
+      "post": {
+        "tags": [
+          "Trading"
+        ],
+        "summary": "Set a market's leverage",
+        "security": [
+          {
+            "ApiKey": [],
+            "Timestamp": [],
+            "Signature": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "market",
+                  "leverage"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "market": {
+                    "type": "string"
+                  },
+                  "leverage": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The leverage now in force."
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/rfq": {
+      "post": {
+        "tags": [
+          "Trading"
+        ],
+        "summary": "Ask for a quote (RFQ markets)",
+        "description": "A firm two-way price for qty contracts, valid for 10 seconds. A score update voids it early. 422 book_market if the market has an order book; at most 20 live quotes per account.",
+        "security": [
+          {
+            "ApiKey": [],
+            "Timestamp": [],
+            "Signature": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "market",
+                  "qty"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "market": {
+                    "type": "string"
+                  },
+                  "qty": {
+                    "$ref": "#/components/schemas/Decimal"
+                  }
+                }
+              },
+              "example": {
+                "market": "MAHOMES",
+                "qty": "5"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The quote.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "quote": {
+                      "$ref": "#/components/schemas/Quote"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/rfq/{id}/accept": {
+      "post": {
+        "tags": [
+          "Trading"
+        ],
+        "summary": "Take a quote",
+        "description": "Buy at the quote's ask or sell at its bid, for its whole size. A quote is used once. 422 quote_expired once it is past expiresMs; 422 quote_void after a score update or when the desk's room changed; 404 when it was used.",
+        "security": [
+          {
+            "ApiKey": [],
+            "Timestamp": [],
+            "Signature": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "side"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "side": {
+                    "type": "string",
+                    "enum": [
+                      "buy",
+                      "sell"
+                    ]
+                  },
+                  "reduceOnly": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "example": {
+                "side": "buy"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The fill: an order of type rfq, with the quote's id and no clientOrderId.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "order": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Order"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "quoteId": {
+                              "type": "integer",
+                              "description": "The quote this order took."
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    }
+  }
+}

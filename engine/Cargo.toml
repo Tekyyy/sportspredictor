@@ -1,0 +1,14 @@
+[package]
+name = "gridiron-engine"
+version = "0.1.0"
+edition = "2021"
+description = "Price-time priority limit order book for the Franchise venue"
+
+[lib]
+name = "engine"
+path = "src/lib.rs"
+
+[dependencies]
+rust_decimal = { version = "1.36", features = ["serde-with-str"] }
+rust_decimal_macros = "1.36"
+serde = { version = "1", features = ["derive"] }
